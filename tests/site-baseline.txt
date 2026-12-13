@@ -1,0 +1,7 @@
+FAIL System is a peer of Audit and Playtest ""
+FAIL Inspector offers the matching site component ""
+FAIL Site typography can be changed without finding a token ""
+FAIL Can restyle the palette without CSS ""
+FAIL Global edit switch is available to compare with local edits intact ""
+PASS No script or bridge errors 
+1 passed, 5 failed

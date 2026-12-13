@@ -1,0 +1,11 @@
+.DS_Store
+build/
+node_modules/
+*.log
+*.xcuserstate
+xcuserdata/
+.env
+.env.*
+qa-mcp
+test-server.swift
+server-check

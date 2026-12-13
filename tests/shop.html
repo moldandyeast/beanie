@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><style>body{font:16px system-ui;background:white;color:#111;padding:12px}main{display:flex;gap:40px}article{width:205px;border:1px solid #ccc;padding:12px}button{padding:10px 24px}#tiny{width:14px;height:12px;padding:0}.faint{color:#aaa}input{display:block}</style>
+<h1>Outerwear</h1><main></main><p class="faint">Free shipping</p><button id=tiny></button><input placeholder="size"><input type=password><textarea>Private field</textarea><a href="#reviews">Reviews</a><script>
+function replaceList(reverse){let items=['Alpine','Horizon'];if(reverse)items.reverse();document.querySelector('main').innerHTML=items.map(x=>'<article class="card '+x.toLowerCase()+'"><h2>'+x+'</h2><button class="buy">Add to bag</button></article>').join('')}
+replaceList(false);
+</script>

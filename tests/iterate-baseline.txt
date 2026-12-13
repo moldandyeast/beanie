@@ -1,0 +1,7 @@
+FAIL Can flag friction without opening a form ""
+FAIL Can revise an observation on the timeline ""
+FAIL Can repeat the same task from the result ""
+FAIL Test canvas contains only that attempt ""
+FAIL Canvas offers a scoped export ""
+PASS No script or bridge errors 
+1 passed, 5 failed

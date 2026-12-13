@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beanie — A browser for design reviews</title>
+<meta name="description" content="Playtest a website, pin feedback and edit shared styles. Send one HTML file with before and after views and structured changes.">
+<meta property="og:image" content="https://moldandyeast.github.io/beanie/images/design.jpg">
+<link rel="icon" href="images/beanie.svg">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header><a class="word" href="./"><img src="images/beanie.svg" alt="" width="34">Beanie</a>
+<nav><a href="#compare">Compare</a><a href="https://github.com/moldandyeast/beanie/blob/main/Guide.md">Guide</a><a href="https://github.com/moldandyeast/beanie">GitHub ↗</a></nav></header>
+<main>
+<section class="intro">
+<p class="meta">Beanie 2.4 <span> / </span> macOS · Apple silicon</p>
+<h1>Playtest a website.<br><em>Edit it live.</em></h1>
+<p class="sub">A browser for design reviews. Pin the moment a tester gets stuck, try a fix on the page and share the difference in one HTML file.</p>
+<div class="actions"><a class="pill" href="terrain.html">Open a review <span>↗</span></a><a class="pill alt" href="https://github.com/moldandyeast/beanie#build-on-macos">Build on Mac <span>→</span></a></div>
+</section>
+<section class="gallery" aria-label="Beanie product tour">
+<div class="controls" role="group" aria-label="Choose a screenshot">
+<button data-slide="design" aria-pressed="true">Design</button>
+<button data-slide="playtest" aria-pressed="false">Playtest</button>
+<button data-slide="audit" aria-pressed="false">Audit</button>
+<button data-slide="system" aria-pressed="false">System</button>
+<button data-slide="collection" aria-pressed="false">Next page</button>
+</div>
+<figure>
+<a id="full" href="images/design.jpg" aria-label="Open full-size screenshot"><img id="shot" width="2200" height="1414" src="images/design.jpg" alt="The selected shop link in Beanie’s visual editor" fetchpriority="high"></a>
+<figcaption aria-live="polite"><span id="counter">01 / 05</span><span id="caption">Try a clearer label on the exact link a tester flagged.</span><span class="arrows"><button id="prev" aria-label="Previous screenshot">←</button><button id="next" aria-label="Next screenshot">→</button></span></figcaption>
+</figure>
+</section>
+<section id="compare">
+<div class="story">
+<p class="meta">Terrain / Site styles</p>
+<h2>One edit.<br><em>Every match.</em></h2>
+<p>Pick a button and change its shared style. Follow a link and the matching button keeps the new design, even when its label changes.</p>
+<p>Drag the divider to compare the original with a new typeface, warmer colors and tighter corners.</p>
+<a class="link" href="terrain.html">Explore both pages ↗</a>
+</div>
+<div class="wipe">
+<img src="images/before.jpg" loading="lazy" alt="Original Terrain homepage" width="2192" height="1752">
+<img class="after" src="images/after.jpg" loading="lazy" alt="Proposed Terrain homepage with serif type and a darker shop button" width="2192" height="1752">
+<div class="handle" aria-hidden="true"><span>↔</span></div>
+<input type="range" min="0" max="100" value="44" aria-label="Share of original website visible">
+</div>
+</section>
+<section class="last">
+<p class="meta">For designers and engineers</p>
+<h2>Send the <em>whole story.</em></h2>
+<p class="sub">Share a review that opens offline. Developers and coding agents can read the same changes as JSON, with selectors, original values and the pages where you saw them.</p>
+<div class="actions"><a class="pill" href="terrain.html" download="Terrain-review.html">Download example <span>↓</span></a><a class="pill alt" href="https://github.com/moldandyeast/beanie">View source ↗</a></div>
+</section>
+</main>
+<footer><span class="word"><img src="images/beanie.svg" alt="" width="24">Beanie</span> <span>Local previews · Built with Swift and WebKit</span></footer>
+<script src="tour.js"></script>
+</body></html>

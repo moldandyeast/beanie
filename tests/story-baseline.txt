@@ -1,0 +1,25 @@
+2.0 baseline on 23 initial checks. New interactions were tested before they were implemented.
+FAIL A1 Demo opens ready to browse
+FAIL A2 Current mode explains what a page click will do
+FAIL A3 No duplicate zero-edit system summary
+FAIL A4 Comment mode explains where to click
+FAIL B1 Composer focuses the note and names the actual heading
+FAIL B2 Short window fits composer with details collapsed
+FAIL B3 Accidental Escape protects a typed note
+PASS B4 Submit once, preserve comment mode 
+FAIL B5 New comment is surfaced first
+FAIL C1 Search moves to first result by keyboard
+FAIL C2 Arrow down traverses results
+FAIL C3 Resolve keeps keyboard focus and the right identity
+FAIL D1 Compare returns to the selected layer
+FAIL D2 Hold to see original without a history entry
+PASS D3 Release restores the exact preview 
+FAIL D4 Undo retains a live inspector
+FAIL D5 Redo rebinds the changed element
+PASS E1 Drag previews before release 
+FAIL E2 Escape cancels the gesture and retains the layer
+FAIL F1 Invalid token blurs back to the last applied value
+FAIL F2 Site edits disclose instance and page counts
+PASS F3 One undo rolls back a field edit 
+PASS No script or bridge errors 
+5 passed, 18 failed

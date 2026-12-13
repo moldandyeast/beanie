@@ -1,0 +1,65 @@
+<!doctype html><meta charset="utf-8">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink,#141511);font:500 19px/1.35 "Helvetica Neue",Arial,sans-serif; -webkit-font-smoothing:antialiased}
+nav,.nav,.icons,.logo,.section,.shop,.title{display:flex;align-items:center}
+nav{height:94px;justify-content:space-between;padding:0 56px}
+.logo{font-size:38px;letter-spacing:-2.3px;font-weight:750;line-height:1;gap:8px}
+.logo::after{content:"®";font-size:14px;align-self:start;margin:5px 0 0 -6px}
+.nav{gap:43px;letter-spacing:-.4px;margin-right:55px}
+.icons{gap:28px}.icons svg{width:26px;height:26px}
+.hero{height:654px;position:relative;background:linear-gradient(90deg,rgba(0,0,0,.24),transparent 62%),url(hero.jpg) center/cover;color:#fff;display:flex;align-items:center}
+.text{margin-left:80px;margin-top:8px}
+h1{font-size:106px;line-height:.96;font-weight:550;letter-spacing:-6px;margin:0 0 44px}
+.shop{background:var(--button-fill,white);border-radius:var(--button-radius,60px);color:#12130e;gap:30px;font-weight:550;letter-spacing:-.4px;padding:19px 30px;width:max-content;font-size:20px}
+.shop svg{width:25px;height:25px}
+main{padding:53px 56px}
+.title{justify-content:space-between;margin-bottom:32px}
+h2{font-size:44px;font-weight:550;letter-spacing:-2px;margin:0}
+.all{display:flex;align-items:center;gap:10px;font-size:19px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.pic{border-radius:8px;aspect-ratio:1.04;background:url(products.jpg) left center/300% auto;position:relative}
+article:nth-child(2) .pic{background-position:center}
+article:nth-child(3) .pic{background-position:right center}
+.pic svg{position:absolute;right:20px;top:20px;width:26px;height:26px}
+article div:last-child{display:flex;justify-content:space-between;margin-top:20px;font-size:21px}
+p{font-size:18px;color:#777;margin:4px 0 0}
+footer{padding:50px 56px;background:#1a1b19;color:white;display:flex;align-items:center;justify-content:space-between}
+</style>
+<nav>
+<div class="logo"><svg width="51" height="36" viewBox="0 0 51 36" fill="currentColor"><path d="M0 33 18 2h10L10 33zm15 0L33 2l18 31H39L33 21l-7 12z"/></svg>Terrain</div>
+<div class="nav"><span>Men</span><span>Women</span><span>Gear</span><span>Collections</span><span>Stories</span></div>
+<div class="icons"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/></svg></div>
+</nav>
+<div class="collection"><h1>Trail gear.</h1><div class="shop" role="button" tabindex="0">Back to home <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12H2m8-8-8 8 8 8"/></svg></div></div>
+<main><div class="title"><h2>All products</h2><span class="all">Explore <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span></div>
+<div class="grid">
+<article><div class="pic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg></div><div>Ridge TR 02 <span>$165</span></div><p>Trail running shoe</p></article>
+<article><div class="pic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg></div><div>Summit Shell <span>$240</span></div><p>Weatherproof jacket</p></article>
+<article><div class="pic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg></div><div>Aero Cap <span>$45</span></div><p>Lightweight running cap</p></article>
+</div></main>
+<footer><div class="logo">Terrain</div><div>Shipping & returns　　 Contact　　 Find a store</div></footer>
+
+<style>nav span,.shop,.icons svg,.all,article{cursor:pointer}nav span:hover{text-decoration:underline}article:hover .pic{filter:brightness(.94)}
+@media(max-width:1100px){nav{height:74px;padding:0 30px}.nav{font-size:16px;gap:25px;margin-right:0}.logo{font-size:30px}.logo svg{width:38px}.hero{height:49vw}.text{margin-left:6vw}h1{font-size:8vw;letter-spacing:-.05em;margin-bottom:3vw}.shop{font-size:16px;padding:14px 20px}main{padding:32px}h2{font-size:34px}.icons{gap:15px}.icons svg{width:21px}}
+@media(max-width:720px){.nav{display:none}.hero{height:88vw;background-position:60% center}.text{margin-top:auto;margin-bottom:7vw}h1{font-size:13vw}.shop{font-size:13px;gap:8px;padding:9px 14px}.grid{grid-template-columns:1fr}.all{font-size:14px}h2{font-size:25px}footer{font-size:13px;padding:18px;gap:20px}.logo{font-size:26px}main{padding:21px}nav{padding:0 19px}}
+@media(prefers-color-scheme:dark){body,nav,main{background:#151618;color:white}.pic{filter:brightness(.85)}p{color:#bbb}}
+:root{--ink:#141511;--button-fill:#fff;--button-radius:60px;--moss:#caff75;--curve:18px;--rhythm:24px;--snap:220ms}
+.shop{transition:background-color var(--snap) ease,transform var(--snap) ease}
+.shop:hover{background-color:var(--moss);transform:translateY(-3px)}
+article{transition:transform 300ms cubic-bezier(.22,.8,.2,1)}
+article:hover{transform:translateY(-5px)}
+@keyframes trail-arrow{0%,100%{transform:translateX(0px)}50%{transform:translateX(5px)}}
+.shop svg{animation:trail-arrow 1.8s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.shop svg{animation:none}}
+.collection{display:flex;align-items:center;justify-content:space-between;background:#232820;color:white;padding:48px 56px}
+.collection h1{margin:0;font-size:clamp(38px,6vw,92px);letter-spacing:-.08em}
+@media(max-width:720px){.collection{padding:24px 18px;flex-wrap:wrap;gap:12px}}
+</style>
+<script>
+document.querySelectorAll('nav span,.shop,.all').forEach(el=>el.onclick=()=>document.querySelector('main').scrollIntoView({behavior:'smooth'}));
+document.querySelectorAll('article').forEach(el=>el.onclick=()=>{let p=el.querySelector('p');p.textContent=p.textContent.includes('Free')?p.dataset.old:(p.dataset.old=p.textContent,p.textContent+' · Free returns')});
+document.querySelectorAll('.icons svg').forEach(el=>el.onclick=()=>document.querySelector('main').scrollIntoView({behavior:'smooth'}))
+document.querySelectorAll('.shop,.all,.nav span').forEach(el=>el.onclick=()=>location.href='index.html')
+document.querySelector('.shop').onkeydown=e=>{if(e.key==='Enter')location.href='index.html'}
+</script>

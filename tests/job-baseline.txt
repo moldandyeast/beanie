@@ -1,0 +1,7 @@
+2.1 initial checks. The rest of the workflow could not start without the task entry point.
+FAIL Can identify and start a playtest from an address-only project
+PASS Can find both audit tools in the audit workspace 
+FAIL One prominent HTML export without opening another dialog
+FAIL Specialist exports start collapsed
+PASS No script or bridge errors 
+2 passed, 3 failed

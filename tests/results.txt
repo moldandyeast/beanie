@@ -1,0 +1,240 @@
+Beanie 2.4 · automated checks
+
+core · 68
+PASS View persists for related adjustments
+PASS Escape closes View and restores focus
+PASS Keyboard reaches desktop viewport
+PASS System opens and dismisses View
+PASS Filter to patterns matching selected button
+PASS Live style applied
+PASS Undo restores original
+PASS Redo replays proposal
+PASS Reordered identical buttons keep the correct product
+PASS Removed target stays detached without transferring the edit
+PASS Returning target is recognized
+PASS Separate anchored comment
+PASS Original text while comparing
+PASS Proposed text visible
+PASS Query and hash navigation detected
+PASS Standalone JSON contains image and audio bytes
+PASS Point and comment without switching modes
+PASS Quick note saved at cursor
+PASS Search narrows findings
+PASS Resolve in place
+PASS Undo resolution
+PASS Task outcome in handoff
+PASS Moving a detached edit needs confirmation
+PASS Retarget keeps the same issue and updates context
+PASS Undo reattachment suspends edit
+PASS Review tab and scan results agree
+PASS Inspector numeric edit reaches canvas
+PASS Canvas rectangle drawn
+PASS Layer nudged
+PASS Delete layer
+PASS Restore deleted layer
+PASS Trusted browser click produces a flow step
+PASS Flow open
+PASS Agent ignores raw screenshots and voice
+PASS Agent reply idempotent
+PASS Save failure visible without navigation failure
+PASS Retry acknowledged
+PASS Toolbar fits at 965
+PASS Toolbar fits at 1080
+PASS Toolbar fits at 1280
+PASS Toolbar fits at 1440
+PASS Toolbar fits at 1920
+PASS Unlabelled fields flagged
+PASS Flag becomes editable note
+PASS Submitted note linked to its own evidence
+PASS Flow lists the linked finding
+PASS Remove screen requests confirmation
+PASS No dangling evidence after deletion and redo
+PASS Identical audio files get distinct IDs
+PASS Markup remains inert in handoff
+PASS Input fields masked during screen capture
+PASS Mask removed, form value unchanged
+PASS No typed value in export
+PASS Matching component style reaches both buttons
+PASS Component undo restores both buttons
+PASS Shift add to selection
+PASS Both selection members styled
+PASS Multi-edit undone in one step
+PASS Page-owned updates survive restoration
+PASS Clicking the pin opens its saved comment
+PASS Voice-only feedback survives an empty text field
+PASS Right resize handle changes width
+PASS Option spacing handle updates padding
+PASS Select a drawn rectangle by clicking it
+PASS Cancelled drawing returns to selection
+PASS Large page scan bounded at 1,500 nodes
+PASS Filter a queue of 240 findings
+PASS No script or bridge errors
+
+stories · 30
+PASS A1 Demo opens ready to browse
+PASS A2 Current mode explains what a page click will do
+PASS A3 No duplicate zero-edit system summary
+PASS A4 Comment mode explains where to click
+PASS B1 Composer focuses the note and names the actual heading
+PASS B2 Short window fits composer with details collapsed
+PASS B3 Accidental Escape protects a typed note
+PASS B4 Submit once, preserve comment mode
+PASS B5 New comment is surfaced first
+PASS C1 Search moves to first result by keyboard
+PASS C2 Arrow down traverses results
+PASS C3 Resolve keeps keyboard focus and the right identity
+PASS G1 Open the saved comment without changing browsing mode
+PASS G2 Explicit discard leaves the saved version untouched
+PASS H1 Stop immediately clears the recording hint
+PASS H2 Page transitions never delay the proposed color
+PASS D1 Compare returns to the selected layer
+PASS D2 Hold to see original without a history entry
+PASS D3 Release restores the exact preview
+PASS H5 Inspect shows the physical shortcut
+PASS H3 Press on inspect control shows original
+PASS H4 Pointer release outside inspector always restores edits
+PASS D4 Undo retains a live inspector
+PASS D5 Redo rebinds the changed element
+PASS E1 Drag previews before release
+PASS E2 Escape cancels the gesture and retains the layer
+PASS F1 Invalid token blurs back to the last applied value
+PASS F2 Site edits disclose instance and page counts
+PASS F3 One undo rolls back a field edit
+PASS No script or bridge errors
+
+jobs · 23
+PASS Can identify and start a playtest from an address-only project
+PASS Can find both audit tools in the audit workspace
+PASS One prominent HTML export without opening another dialog
+PASS Specialist exports start collapsed
+PASS Playtest requires a task, screen capture is opt-in
+PASS Test starts on the page already open
+PASS Timestamped observation has a page and no silent screenshot
+PASS Saved comment keeps the run and its precise anchor
+PASS Same-document navigation stays in the test with a redacted path
+PASS Completion is never guessed
+PASS Finish stops capture and stores the outcome
+PASS Recipient can verify the task, moment, blocker and target from one file
+PASS Second run preserves the first and links its own screen
+PASS Pause suspends recording without discarding the run
+PASS Resume returns to the same test
+PASS History shows only the other test, with its original number
+PASS One-test export excludes earlier notes and tasks
+PASS Can return to audit and review the saved feedback
+PASS A page check becomes a verifiable finding
+PASS Try fix keeps the original observation visible
+PASS A proposed fix has a separate ID and an explicit link to the original finding
+PASS Returning from a tool restores the audit
+PASS No script or bridge errors
+
+iterate · 16
+PASS Can flag friction without opening a form
+PASS Can revise an observation on the timeline
+PASS Can repeat the same task from the result
+PASS Test canvas contains only that attempt
+PASS Canvas offers a scoped export
+PASS History opens the exact earlier test
+PASS Retesting does not silently capture images
+PASS Quick mark captures a route without a screen or modal
+PASS Adding detail preserves the time and page
+PASS Can remove an accidental mark independently
+PASS The comparison names the right original across unrelated attempts
+PASS Comparison excludes the middle test and its screenshot
+PASS Sharing only the retest omits prior notes and identifiers
+PASS A run without screenshots does not suggest a canvas of unrelated images
+PASS Full project canvas still includes both screenshots
+PASS No script or bridge errors
+
+site · 34
+PASS System is a peer of Audit and Playtest
+PASS Inspector offers the matching site component
+PASS Site typography can be changed without finding a token
+PASS Can restyle the palette without CSS
+PASS Global edit switch is available to compare with local edits intact
+PASS The system panel fits a narrow browser
+PASS Text size uses the original scale, not cumulative scaling
+PASS A typeface reaches headings and buttons
+PASS Rounded controls and card families update
+PASS Site tint changes rendered color
+PASS Undo affects just the last adjustment
+PASS Escape cancels picking and returns to Browse
+PASS Pick prevents the site action and finds the right component
+PASS Component overrides the broad radius
+PASS Hide applies to the whole matched family
+PASS Restoring a component retains its other edits
+PASS Page rule overrides site component
+PASS Inspector lands on the matching component, site scope
+PASS Site preview off preserves just the local layer
+PASS Preview restores the component under the layer edit
+PASS Address bar can mute shared styles without switching panels
+PASS Address switch restores the page override
+PASS SPA navigation keeps the theme and site radius without the other page override
+PASS Other origins have no style rules
+PASS Toggling one rule leaves the component active
+PASS Rule toggles undo without losing other proposals
+PASS Export includes the site, page, defaults, coverage and ordering
+PASS Reset site appearance preserves the component
+PASS Only supported appearance properties enter the transfer dialog
+PASS Transfer shares color while copy and weight stay on the selected button
+PASS Shared property is no longer shadowed by a local edit
+PASS Single undo restores the local field and earlier shared rule
+PASS Redo transfers the property again
+PASS No script or bridge errors
+
+system · 15
+3 PASS system has rendered colors, type and components
+5 PASS board visible
+7 PASS root token changes computed radius
+9 PASS reset restores root token
+11 PASS component live editor
+13 PASS style proposal live
+15 PASS before brings back website default
+19 PASS follow link to another demo page
+20 PASS site-wide button edit follows navigation
+23 PASS real motion duration changed
+25 PASS history shows two visits
+27 PASS back captured
+29 PASS view popover
+31 PASS one compact bar
+32 PASS native page fits next to panel
+
+native · 17
+1 PASS System remains visible in Audit and Playtest
+3 PASS Rendered picker and all seven swatches are visible
+8 PASS The shared appearance is one reversible rule
+9 PASS Real WebKit text and corners changed
+12 PASS Picking the shop link opens its shared component without navigating
+14 PASS Hidden button leaves layout
+17 PASS Restore and customize the family
+20 PASS Explicit site comparison captures two images
+23 PASS Style controls stay open across pages
+24 PASS Shared family and type apply to Back to home
+26 PASS Second page keeps its own comparison
+28 PASS Individual controls for each rule
+30 PASS System share excludes seeded comments and unrelated data
+32 PASS Preview switch restores the original on this route
+34 PASS The same proposals return on Back
+36 PASS Old pairs are omitted after an edit
+38 PASS Undo restores valid pairs and the narrow panel fits
+
+live · 8
+3 PASS live https://example.com/
+7 PASS edit https://example.com/
+11 PASS size preview on example.com
+13 PASS preview switch on example.com
+17 PASS live https://www.w3.org/
+21 PASS edit https://www.w3.org/
+25 PASS live https://www.wikipedia.org/
+29 PASS edit https://www.wikipedia.org/
+
+paper · 4
+PASS report has two sampled pages, two shared proposals, no comment feed or test data
+PASS both comparisons are independently interactive offline
+PASS developer brief and JSON with four matching image references
+PASS site report fits a 390 px window
+
+Total · 215
+
+Additional checks
+Passed editor transitions, grouped undo, replies and redo
+PASS handshake, discovery, list, pin, reply, status, unknown id, disconnected access

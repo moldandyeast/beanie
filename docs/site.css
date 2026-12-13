@@ -1,0 +1,58 @@
+*{box-sizing:border-box}
+:root{color:#191916;background:#faf9f6;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;--accent:#b33a10;--line:#deded7}
+body,figure,h1,h2,p{margin:0}
+body{max-width:1220px;margin:auto;padding:0 40px}
+a{color:inherit;text-decoration:none}
+button{color:inherit;cursor:pointer;font:inherit;border:0;background:none}
+a:focus-visible,button:focus-visible,.wipe:focus-within{outline:3px solid #336aff;outline-offset:4px}
+header,footer,.word,nav,.actions,.pill,figcaption,.arrows{display:flex;align-items:center}
+header,footer{justify-content:space-between;padding:27px 0}
+.word{font-weight:720;letter-spacing:-1.45px;font-size:27px;gap:8px}
+nav{font-size:14px;gap:30px;font-weight:540}
+nav a:hover,.link:hover{color:var(--accent)}
+.intro,.last{text-align:center;padding:clamp(32px,3.8vw,60px) 0}
+.meta,#counter{font:500 12px/1.5 ui-monospace,Menlo,monospace;color:#645f57}
+.meta span{padding:0 5px;color:#a49d93}
+h1,h2{font-size:clamp(56px,7vw,100px);font-weight:570;letter-spacing:-.06em;line-height:.98;margin:21px 0 24px;text-wrap:balance}
+em{font-family:Georgia,"Times New Roman",serif;font-weight:400;color:var(--accent);letter-spacing:-.048em}
+.sub,.story>p:not(.meta){font-size:clamp(17px,1.5vw,20px);line-height:1.48;letter-spacing:-.025em;color:#595951;max-width:540px;text-wrap:pretty;margin:auto}
+.actions{justify-content:center;gap:10px;margin-top:27px}
+.pill{display:inline-flex;background:#1a1917;color:white;padding:14px 21px;gap:12px;border-radius:28px;font-size:15px;font-weight:550;letter-spacing:-.02em;transition:transform .18s}
+.alt{background:#eeece7;color:inherit}
+.pill:hover{transform:translateY(-2px)}
+.gallery{background:#e8e4de;background-image:radial-gradient(#cbc6be .85px,transparent 1px);background-size:16px 16px;border-radius:26px;padding:24px clamp(16px,4vw,60px) 0}
+.controls{width:fit-content;margin:0 auto 24px;background:#f8f7f4;padding:4px;display:flex;border-radius:14px;box-shadow:0 1px 5px #22160014}
+.controls button{padding:9px 16px;font-size:14px;font-weight:520;border-radius:10px;letter-spacing:-.02em}
+.controls button:hover{background:#e8e6e1}
+.controls button[aria-pressed=true]{background:#201f1d;color:white}
+#full,#shot,.wipe img{display:block;width:100%;height:auto}
+#full{cursor:zoom-in;border-radius:13px;overflow:hidden;box-shadow:0 20px 50px #44341d21,0 1px 4px #47322129,0 0 0 1px #0001}
+figcaption{gap:20px;min-height:77px;letter-spacing:-.015em;font-size:15px;padding:10px 0}
+#counter{flex-shrink:0}
+.arrows{gap:7px;margin-left:auto}
+.arrows button{font-size:19px;border-radius:50%;width:35px;height:35px;background:#faf9f6}
+.arrows button:hover{background:white}
+#compare{display:grid;grid-template-columns:4fr 6fr;gap:6%;align-items:center;padding:110px 0}
+h2{font-size:clamp(52px,5.1vw,77px)}
+.story>p:not(.meta){font-size:18px;margin:17px 0}
+.link{display:inline-block;margin-top:9px;font-weight:590}
+.wipe{--pos:44%;border-radius:16px;box-shadow:0 1px 4px #0001,0 15px 48px #29160215;position:relative;overflow:hidden}
+.wipe .after,.handle,.wipe input{position:absolute;inset:0}
+.after{clip-path:inset(0 0 0 var(--pos))}
+.wipe input{opacity:0;width:100%;height:100%;cursor:ew-resize;margin:0}
+.handle{left:var(--pos);width:2px;background:white;box-shadow:0 0 4px #0003}
+.handle span{position:absolute;left:1px;top:50%;transform:translate(-50%,-50%);background:white;display:grid;place-items:center;box-shadow:0 1px 8px #0003;border-radius:50%;width:40px;height:40px;font-size:21px}
+.last,footer{border-top:1px solid var(--line)}
+footer{color:#62605b;font-size:13px}
+footer .word{font-size:21px;color:#171613}
+@media(max-width:750px){
+body{padding:0 18px}header{padding:20px 0}.word{font-size:22px;gap:5px}.word img{width:27px}nav{gap:15px;font-size:13px}
+.intro{padding:42px 0}h1{font-size:clamp(36px,10.1vw,68px);line-height:1.02;letter-spacing:-.052em}
+.gallery{padding:14px 10px 0;margin:0 -10px;border-radius:16px}
+.controls{margin-bottom:14px;max-width:100%}.controls button{padding:8px 1.8vw;font-size:clamp(10px,2.9vw,14px);white-space:nowrap}
+#full{border-radius:7px}#counter{display:none}figcaption{gap:9px;font-size:13px;min-height:76px;line-height:1.35}.arrows button{width:30px;height:30px}
+#compare{grid-template-columns:1fr;padding:64px 0;gap:32px}
+h2{font-size:49px}.actions{gap:7px}.pill{font-size:13px;gap:6px;padding:13px 15px}
+footer{gap:20px;font-size:11px;text-align:right}.last{padding:56px 0}
+}
+@media(prefers-reduced-motion:reduce){.pill{transition:none}}
