@@ -3,57 +3,116 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Beanie — A browser for design reviews</title>
-<meta name="description" content="Playtest a website, pin feedback and edit shared styles. Send one HTML file with before and after views and structured changes.">
+<title>Beanie — A browser for design reviews and playtests</title>
+<meta name="description" content="Try Beanie in your browser. Pin feedback on a website, edit a shared component and see the handoff a developer or coding agent gets.">
 <meta property="og:image" content="https://moldandyeast.github.io/beanie/images/design.jpg">
 <link rel="icon" href="images/beanie.svg">
 <link rel="stylesheet" href="site.css">
+<link rel="preload" href="images/trail.jpg" as="image">
+<script defer src="tour.js"></script>
 </head>
-<body>
-<header><a class="word" href="./"><img src="images/beanie.svg" alt="" width="34">Beanie</a>
-<nav><a href="#compare">Compare</a><a href="https://github.com/moldandyeast/beanie/blob/main/Guide.md">Guide</a><a href="https://github.com/moldandyeast/beanie">GitHub ↗</a></nav></header>
+<body id="top">
+<header class="wrap">
+<a href="#top" class="brand"><img src="images/beanie.svg" alt="" width="34">Beanie</a>
+<nav><a href="#demo">Live demo</a><a href="#workflow">How it works</a><a href="#handoff">Handoff</a></nav>
+<div class="links"><a class="guide" href="https://github.com/moldandyeast/beanie/blob/main/Guide.md">Guide <i data-icon="ArrowUpRight"></i></a>
+<a class="gh" href="https://github.com/moldandyeast/beanie"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .4A11.8 11.8 0 0 0 8.27 23.4c.59.11.81-.26.81-.57v-2.2c-3.29.72-3.98-1.4-3.98-1.4-.54-1.36-1.31-1.72-1.31-1.72-1.07-.73.08-.72.08-.72 1.19.09 1.81 1.22 1.81 1.22 1.05 1.8 2.76 1.28 3.43.98.11-.76.41-1.28.75-1.58-2.63-.3-5.39-1.31-5.39-5.84 0-1.29.46-2.35 1.22-3.18-.12-.3-.53-1.51.12-3.14 0 0 1-.32 3.25 1.21a11.2 11.2 0 0 1 5.92 0c2.25-1.53 3.24-1.21 3.24-1.21.65 1.63.24 2.84.12 3.14.76.83 1.22 1.89 1.22 3.18 0 4.54-2.77 5.54-5.4 5.83.43.37.8 1.09.8 2.2v3.23c0 .32.22.69.82.57A11.8 11.8 0 0 0 12 .4Z"/></svg>GitHub</a></div>
+</header>
 <main>
-<section class="intro">
-<p class="meta">Beanie 2.4 <span> / </span> macOS · Apple silicon</p>
-<h1>Playtest a website.<br><em>Edit it live.</em></h1>
-<p class="sub">A browser for design reviews. Pin the moment a tester gets stuck, try a fix on the page and share the difference in one HTML file.</p>
-<div class="actions"><a class="pill" href="terrain.html">Open a review <span>↗</span></a><a class="pill alt" href="https://github.com/moldandyeast/beanie#build-on-macos">Build on Mac <span>→</span></a></div>
+<div class="studio">
+<section class="hero">
+<h1>Playtest the <button id="word" aria-label="Change the color of web" title="Click to change the color" aria-expanded="false">web.<b class="handles"></b><span class="cursor" aria-hidden="true"><svg viewBox="0 0 32 34"><path d="M2 3Q1 1 4 2L29 16Q31 18 28 19L17 21L11 31Q9 33 8 30Z" fill="currentColor" stroke="white" stroke-width="2"/></svg><span>You</span></span></button></h1>
+<div id="palette" hidden></div>
+<p>Beanie is a browser for design reviews. Pin feedback, edit a live site and send every change to a developer or coding agent.</p>
+<div class="actions"><button class="primary" data-get><i data-icon="CodeXml"></i>Build for Mac</button><button class="secondary" id="start"><i data-icon="Play"></i>Watch demo</button></div>
 </section>
-<section class="gallery" aria-label="Beanie product tour">
-<div class="controls" role="group" aria-label="Choose a screenshot">
-<button data-slide="design" aria-pressed="true">Design</button>
-<button data-slide="playtest" aria-pressed="false">Playtest</button>
-<button data-slide="audit" aria-pressed="false">Audit</button>
-<button data-slide="system" aria-pressed="false">System</button>
-<button data-slide="collection" aria-pressed="false">Next page</button>
+<section id="demo" class="wrap" tabindex="-1" aria-label="Interactive Beanie demo">
+<div class="browser">
+<div class="bar">
+<div class="mini"><img src="images/beanie.svg" width="23" alt="">Beanie</div>
+<button id="goBack" class="icon" aria-label="Back to Terrain home" title="Back to Terrain home" disabled><i data-icon="ArrowLeft"></i></button>
+<button id="goForward" class="icon" aria-label="Go to collection" title="Go to collection"><i data-icon="ArrowRight"></i></button>
+<button class="addr" id="location" title="Switch between the two demo pages"><i data-icon="Globe"></i><span>beanie://terrain</span><i data-icon="ChevronDown"></i></button>
+<div class="seg" role="group" aria-label="Mode">
+<button data-mode="browse" aria-pressed="false"><i data-icon="Globe"></i>Browse</button>
+<button data-mode="design" aria-pressed="true"><i data-icon="MousePointer2"></i>Design</button>
+<button data-mode="comment" aria-pressed="false"><i data-icon="MessageSquare"></i>Comment</button></div>
+<button class="icon" id="reset" title="Reset demo" aria-label="Reset demo"><i data-icon="RotateCw"></i></button>
+<button class="dark" data-share><i data-icon="Send"></i>Share</button>
 </div>
-<figure>
-<a id="full" href="images/design.jpg" aria-label="Open full-size screenshot"><img id="shot" width="2200" height="1414" src="images/design.jpg" alt="The selected shop link in Beanie’s visual editor" fetchpriority="high"></a>
-<figcaption aria-live="polite"><span id="counter">01 / 05</span><span id="caption">Try a clearer label on the exact link a tester flagged.</span><span class="arrows"><button id="prev" aria-label="Previous screenshot">←</button><button id="next" aria-label="Next screenshot">→</button></span></figcaption>
-</figure>
-</section>
-<section id="compare">
-<div class="story">
-<p class="meta">Terrain / Site styles</p>
-<h2>One edit.<br><em>Every match.</em></h2>
-<p>Pick a button and change its shared style. Follow a link and the matching button keeps the new design, even when its label changes.</p>
-<p>Drag the divider to compare the original with a new typeface, warmer colors and tighter corners.</p>
-<a class="link" href="terrain.html">Explore both pages ↗</a>
+<div class="workspace">
+<div class="canvas">
+<div class="terrain">
+<div class="shopbar"><b><svg viewBox="0 0 51 36" width="27" fill="currentColor"><path d="M0 33 18 2h10L10 33zm15 0L33 2h8l10 31H39L33 21l-7 12z"/></svg>Terrain<sup>®</sup></b><span>Men　 Women　 Gear　 Collections　 Stories</span><span><i data-icon="Search"></i><i data-icon="Heart"></i></span></div>
+<div class="scene">
+<div class="scenetext"><div id="trailHeading">Beyond<br>the trail.</div>
+<button id="shop"><span id="label">Shop the drop</span><i data-icon="ArrowRight"></i><b class="handles"></b><small>Button</small></button></div>
+<button id="pin" aria-label="View button feedback">1</button>
 </div>
-<div class="wipe">
-<img src="images/before.jpg" loading="lazy" alt="Original Terrain homepage" width="2192" height="1752">
-<img class="after" src="images/after.jpg" loading="lazy" alt="Proposed Terrain homepage with serif type and a darker shop button" width="2192" height="1752">
-<div class="handle" aria-hidden="true"><span>↔</span></div>
-<input type="range" min="0" max="100" value="44" aria-label="Share of original website visible">
+<div class="gear" hidden><b>All products</b><div class="products"></div><small>Ridge TR 02 <span>Summit Shell</span> Aero Cap</small></div>
 </div>
+</div>
+<aside aria-label="Demo inspector">
+<div class="row cap"><strong id="panelTitle">Inspector</strong><button class="compare" aria-pressed="false"><i data-icon="Eye"></i><span>Before</span></button></div>
+<div id="finding"><div class="row"><img alt="" width="22" height="22" src="images/maya.jpg"><b>Maya</b><small>Feedback #1</small></div><p id="quote">“Shop the drop” is vague. What’s behind this link?</p></div>
+<div id="design">
+<div class="row"><label for="copy">Button text</label><button id="suggest" type="button">Try fix <i data-icon="Wand2"></i></button></div>
+<input id="copy" maxlength="24" autocomplete="off" value="Shop the drop">
+<div class="row"><b>Fill</b><span id="hex">#FFFFFF</span></div>
+<div class="swatches" id="swatches"></div>
+<label class="row" for="radius">Corner radius <output for="radius">32 px</output></label>
+<input type="range" min="0" max="32" id="radius" value="32">
+<label class="checkbox"><input id="shared" type="checkbox" checked> Share style across both pages</label>
+</div>
+<div id="comment" hidden><label for="note">Your note on this button</label><textarea rows="4" id="note" maxlength="300" placeholder="What would you change?"></textarea><button class="primary" id="save">Save comment</button></div>
+<div id="browse" hidden><b id="pageName">Terrain home</b><p id="instruction">Click the shop button to follow the link. Look for your styling on the return button.</p><button class="secondary" id="visit">Visit collection <i data-icon="ArrowRight"></i></button></div>
+<div id="review" hidden><b>Developer brief</b><pre>Terrain · .shop
+“Shop the drop” is vague.
+
+Home button
++ Shop trail gear
+
+Shared across 2 pages
++ Fill #CAFF75
++ Radius 8px</pre><button class="primary" data-share>Get the handoff <i data-icon="ArrowRight"></i></button></div>
+<div id="demoBottom" class="row"><span id="count" aria-live="polite">1 comment</span><button data-share>View handoff <i data-icon="ArrowRight"></i></button></div>
+</aside>
+</div>
+</div>
+<div class="caption"><button id="tour" aria-label="Play walkthrough"><i data-icon="Play"></i>Play tour</button><span id="hint" aria-live="polite">Try the suggested fix or pick a button color.</span><div id="tourTools" hidden><span id="progress"></span><button aria-label="Next step" id="skip"><i data-icon="ArrowRight"></i></button><button aria-label="Exit tour" id="stop"><i data-icon="X"></i></button></div></div>
 </section>
-<section class="last">
-<p class="meta">For designers and engineers</p>
-<h2>Send the <em>whole story.</em></h2>
-<p class="sub">Share a review that opens offline. Developers and coding agents can read the same changes as JSON, with selectors, original values and the pages where you saw them.</p>
-<div class="actions"><a class="pill" href="terrain.html" download="Terrain-review.html">Download example <span>↓</span></a><a class="pill alt" href="https://github.com/moldandyeast/beanie">View source ↗</a></div>
+</div>
+<section class="wrap section" id="workflow">
+<div class="kicker"><i data-icon="MousePointer2"></i>Inside Beanie</div>
+<h2>From “I’m stuck” to a fix.</h2>
+<div class="walk">
+<div class="steps" role="group" aria-label="Explore the desktop app">
+<button aria-pressed="true" data-screen="playtest"><b><i data-icon="CircleDot"></i>Catch the hesitation</b><span>Give someone a task like finding a rain jacket. Tap Stuck when they pause. Pin a note or record their voice beside the exact step.</span></button>
+<button aria-pressed="false" data-screen="design"><b><i data-icon="MousePointer2"></i>Try a clearer label</b><span>Open the pin and change “Shop the drop” to “Shop trail gear” on the page. Rerun the same task and compare the two attempts.</span></button>
+<button aria-pressed="false" data-screen="system"><b><i data-icon="LayoutGrid"></i>Edit the shared component</b><span>Pick the button to see matching uses. Share its color and corners across the site while keeping the label local.</span></button>
+<button aria-pressed="false" data-screen="collection"><b><i data-icon="GitBranch"></i>Check the next page</b><span>The return button has its own label and the new style. Switch shared edits off from the address bar to check the original.</span></button>
+</div>
+<a id="full" href="images/playtest.jpg" aria-label="Open full-size app screenshot"><img id="shot" width="2200" height="1414" loading="lazy" src="images/playtest.jpg" alt="Playtest timeline with a hesitation and a pinned note"><i data-icon="Maximize2"></i></a>
+</div></section>
+<section class="wrap section" id="handoff">
+<div class="kicker"><i data-icon="Send"></i>Handoff</div>
+<h2>One file. Two ways to read it.</h2>
+<div class="handoff">
+<div class="evidence"><div class="seg"><button data-view="visual" aria-pressed="true"><i data-icon="Eye"></i>Before &amp; after</button><button data-view="data" aria-pressed="false"><i data-icon="Braces"></i>JSON</button></div>
+<div class="wipe"><img src="images/before.jpg" loading="lazy" alt="Original homepage" width="2192" height="1752"><img class="after" src="images/after.jpg" loading="lazy" alt="Redesign using a serif typeface and warm colors" width="2192" height="1752"><div class="handle"><i data-icon="MoveHorizontal"></i></div><input type="range" aria-label="Original page width" value="40"></div>
+<pre id="sample" hidden tabindex="0"></pre></div>
+<div class="explain">
+<h3>For the people reviewing it</h3><p>Drag the divider to compare two versions of Terrain. The sample HTML opens offline with both pages and their shared style changes.</p>
+<h3>For the people building it</h3><p>Each proposal includes the selector, observed styles and proposed values. Extract the JSON for a coding agent, or connect an MCP client to the Mac app.</p>
+<a class="primary" href="terrain.html">Open sample review <i data-icon="ArrowUpRight"></i></a><a class="download" href="terrain.html" download="Terrain-review.html"><i data-icon="Download"></i> Save HTML</a>
+</div></div>
 </section>
+<section class="wrap finish"><img src="images/beanie.svg" width="47" alt=""><h2>Try it on your site.</h2><p>Local previews on macOS 13 or later. Apple silicon required.</p><button data-get class="primary"><i data-icon="CodeXml"></i>Build for Mac</button></section>
 </main>
-<footer><span class="word"><img src="images/beanie.svg" alt="" width="24">Beanie</span> <span>Local previews · Built with Swift and WebKit</span></footer>
-<script src="tour.js"></script>
+<footer class="wrap"><a class="brand" href="#top"><img src="images/beanie.svg" width="24" alt="">Beanie</a><span>2.4</span><a href="https://github.com/moldandyeast/beanie/blob/main/Guide.md">Guide</a><a href="https://github.com/moldandyeast/beanie">GitHub ↗</a></footer>
+<dialog id="get"><button class="icon close" aria-label="Close"><i data-icon="X"></i></button><img src="images/beanie.svg" width="39" alt=""><h3>Build Beanie on your Mac</h3><p>Beanie 2.4 is available as source. You’ll need an Apple silicon Mac, macOS 13 or later and Xcode.</p><p>Download and unzip the source. In Terminal, open the extracted folder and run these commands.</p>
+<pre>bash build.sh
+open build/Beanie.app</pre>
+<div class="actions"><a class="primary" href="https://github.com/moldandyeast/beanie/archive/refs/heads/main.zip"><i data-icon="Download"></i>Download source</a><a class="secondary" href="https://github.com/moldandyeast/beanie#build-on-macos">Build guide ↗</a></div></dialog>
+<dialog id="share"><button class="icon close" aria-label="Close"><i data-icon="X"></i></button><h3>Your demo handoff</h3><p>These are your changes to the Terrain demo. Copy the brief for a developer or save the data. Nothing is sent automatically.</p><pre id="brief" tabindex="0"></pre><div class="actions"><button id="copyBrief" class="primary"><i data-icon="Copy"></i>Copy brief</button><button class="secondary" id="saveJson"><i data-icon="Download"></i>Save JSON</button></div></dialog>
 </body></html>

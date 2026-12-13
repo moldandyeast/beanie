@@ -78,3 +78,7 @@ node read-handoff.mjs build/site24.html > build/site24.json
 ```
 
 The optional command `bash tests/native.sh --live` loads public pages on example.com, www.w3.org and www.wikipedia.org over the network. The live checks depend on their current content. The site baseline records the five missing capabilities observed before this iteration. See results.txt for the latest run.
+
+## Website walkthrough
+
+Run `node tests/showcase.cjs` to test the static site in Chromium with the Playwright installation above. This uses a temporary loopback web server. Pass `--public` to check GitHub Pages after deployment. The test verifies two-page editing, local overrides, export contents, tour controls and restoring visitor edits. It also checks the product screenshots, comparison slider and downloaded sample at desktop and phone sizes.
