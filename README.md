@@ -68,4 +68,4 @@ Edits stay in your local preview. Browsing can still submit real forms. Beanie i
 
 Inspect URLs, page text, screenshots and recordings before sharing. A connected coding client may forward data to a remote model.
 
-[User guide](Guide.md) · [Research](Audit.md) · [Tests](tests/README.md) · [Demo assets](Visual%20assets.md) · [Icon credits](Resources/Lucide-LICENSE.txt)
+[User guide](Guide.md) · [Research](Audit.md) · [Tests](tests/README.md) · [Demo assets](Visual%20assets.md) · [Icon credits](Resources/Lucide-LICENSE.txt) · [Inter license](docs/fonts/Inter-LICENSE.txt)

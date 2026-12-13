@@ -7,56 +7,57 @@
 <meta name="description" content="Playtest websites, pin feedback to elements and try design changes locally. Export one HTML review for your team and structured JSON for coding agents.">
 <meta property="og:image" content="https://moldandyeast.github.io/beanie/images/design.jpg">
 <link rel="icon" href="images/beanie.svg">
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="home.css">
 <noscript><style>canvas,.demoBar,.hint{display:none}section{margin-bottom:48px}</style></noscript>
 <script defer src="guide.js"></script>
 <script type="module" src="demo/browser.js"></script>
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 <header>
-<a href="#overview" class="brand"><img src="images/beanie.svg" alt="" width="29">Beanie</a>
+<a href="#overview" class="brand"><img src="images/beanie.svg" alt="" width="29">Beanie<small>2.4</small></a>
 <button id="menu" aria-expanded="false" aria-controls="links">Menu <svg viewBox="0 0 16 16" width="16" stroke="currentColor"><path d="M1 5h14M1 11h14"/></svg></button>
 <nav id="links" aria-label="Product guide">
-<a href="#overview">Overview</a><a href="#install">Install</a>
+<a href="#overview"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>Overview</a><a href="#install"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>Install on Mac</a>
 <h2>Features</h2>
-<a href="#playtest">Playtests</a>
-<a href="#feedback">Comments &amp; voice</a>
-<a href="#design">Visual editing</a>
-<a href="#system">Design system</a>
+<a href="#playtest"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z"/><circle cx="12" cy="12" r="10"/></svg>Playtests</a>
+<a href="#feedback"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/></svg>Comments &amp; voice</a>
+<a href="#design"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></svg>Visual editing</a>
+<a href="#system"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>Design system</a>
 <h2>Handoff</h2>
-<a href="#review">HTML review</a>
-<a href="#agents">Coding agents</a>
+<a href="#review"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M8 18v-1"/><path d="M12 18v-6"/><path d="M16 18v-3"/></svg>HTML review</a>
+<a href="#agents"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/></svg>Coding agents</a>
 <hr>
-<a href="https://github.com/moldandyeast/beanie">GitHub <span>↗</span></a>
-<a href="https://github.com/moldandyeast/beanie/blob/main/Guide.md">Full guide <span>↗</span></a>
+<a href="https://github.com/moldandyeast/beanie"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>GitHub <span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span></a>
+<a href="https://github.com/moldandyeast/beanie/blob/main/Guide.md"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>User guide <span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span></a>
 </nav>
 </header>
-<main>
+<main tabindex="-1" id="content">
 <section id="overview">
 <h1>A browser for design reviews</h1>
-<p>Beanie lets you test a website, pin feedback to any element and try a fix on the live page. Share a single HTML file with your team or give the exact changes to a coding agent.</p>
-<div class="demoBar"><span>Interactive demo</span><a id="open" href="#demo">Full screen <svg width="14" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 7V2h5m4 0h5v5M2 11v5h5m4 0h5v-5"/></svg></a></div>
+<p>Pin feedback to a live website, edit the design in place and send your team one HTML file with the exact changes. Coding agents can read it, too.</p>
+<div class="demoBar"><span><i></i>Interactive demo</span><a id="open" href="#demo"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>Full screen</a></div>
 <div class="showcase">
 <canvas id="demo" tabindex="0" role="application" aria-label="Beanie demo. Press T for the guided tour, Tab to move, Enter to activate, Escape to return.">Open the <a href="terrain.html">sample review</a>.</canvas>
 <noscript><img src="images/design.jpg" width="100%" alt="Beanie’s desktop editor with the shop button selected."></noscript>
 </div>
-<p class="hint">Choose <b>Try fix</b> to rename the button. Switch to <b>Browse</b> to follow the link, then export your changes with <b>Share</b>.</p>
-<h2>What you can do</h2>
-<dl>
-<dt><a href="#playtest">Playtest a task</a></dt><dd>Follow a tester from page to page. Mark where they get stuck and compare a second attempt after a fix.</dd>
-<dt><a href="#feedback">Leave feedback</a></dt><dd>Pin a comment or voice note to the element you mean.</dd>
-<dt><a href="#design">Edit the page</a></dt><dd>Rewrite a label, adjust spacing or draw a new layout over the site. Your edits stay local.</dd>
-<dt><a href="#system">Change a component</a></dt><dd>Apply a new style to matching buttons across a site. Keep the wording specific to each page.</dd>
-<dt><a href="#review">Send a review</a></dt><dd>Export before and after views, feedback and machine-readable changes together.</dd>
-</dl>
-<h2>Try Beanie</h2>
-<p>The demo uses a two-page sample shop. <a href="#install">Build the Mac app</a> to review your own sites, record voice notes and connect an agent.</p>
+<div class="context"><span>Terrain · Two-page example</span><a href="terrain.html">Open sample review <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></div>
+<h2>How a review works</h2>
+<ol class="steps">
+<li><b>Find the hesitation.</b> Ask a shopper to find a rain jacket. When they pause at “Shop the drop,” <a href="#feedback">pin their question</a> to the button.</li>
+<li><b>Test a clearer label.</b> Change it to “Shop trail gear.” <a href="#playtest">Repeat the task</a> and see whether the new wording helps.</li>
+<li><b>Decide what should change everywhere.</b> Share the button’s <a href="#system">fill and corners</a> with the collection page. Keep “Back to home” on the return link.</li>
+<li><b>Send the evidence.</b> Export an <a href="#review">offline review</a> with comparisons and the original feedback. A developer or <a href="#agents">coding agent</a> can inspect the selectors and values.</li>
+</ol>
+<h2>Review your own site</h2>
+<p>The demo runs on Terrain, a fictional shop. <a href="#install">Build Beanie on your Mac</a> to browse your own sites, capture flows and record voice notes. Your design edits stay local.</p>
 </section>
 <section id="install">
 <h1>Install Beanie</h1>
 <p>Beanie 2.4 runs on Apple silicon Macs with macOS 13 or later. You’ll need Xcode to build the app from source.</p>
 <h2>Build on macOS</h2>
-<p>Open Terminal and run these commands from the folder where you want to keep Beanie.</p>
+<p>Open Terminal in the folder where you want to keep Beanie. Run these four commands.</p>
 <pre><code>git clone https://github.com/moldandyeast/beanie.git
 cd beanie
 bash build.sh
@@ -69,7 +70,7 @@ open build/Beanie.app</code></pre>
 <section id="playtest">
 <h1>Playtests</h1>
 <p>Give a tester a task in their own words. For the sample shop, ask them to find a rain jacket. See where they go before offering a hint.</p>
-<a class="shot" href="images/playtest.jpg"><img loading="lazy" src="images/playtest.jpg" alt="Terrain playtest with a hesitation and a note linked to the shop button" width="2200" height="1414"></a>
+<a class="shot" title="View full-size screenshot" href="images/playtest.jpg"><img loading="lazy" src="images/playtest.jpg" alt="Terrain playtest with a hesitation and a note linked to the shop button" width="2200" height="1414"></a>
 <h2>Record the attempt</h2>
 <ol><li>Open <b>Playtest</b>, enter the goal and decide whether to save screenshots.</li><li>Start the test. Beanie adds page visits to the timeline. Tap <b>Stuck</b> when the tester hesitates and add details later.</li><li>Use <b>Pin</b> for feedback about a specific element. Open the flow canvas to see the captured screens in sequence.</li><li>Finish the test and record the outcome, explanation and optional ease rating.</li></ol>
 <h2>Test the fix</h2><p>Open the finding, choose <b>Try fix</b> and edit the page. Select <b>Retest task</b> to compare the visits, sticking points and outcomes of two attempts.</p>
@@ -77,7 +78,7 @@ open build/Beanie.app</code></pre>
 <section id="feedback">
 <h1>Comments &amp; voice</h1>
 <p>Press <kbd>⌘ 3</kbd> and click the element you want to discuss. Beanie keeps the page, target and surrounding design context with your feedback.</p>
-<a class="shot" href="images/audit.jpg"><img loading="lazy" src="images/audit.jpg" width="2200" height="1414" alt="Feedback at the side of a live shop page"></a>
+<a class="shot" title="View full-size screenshot" href="images/audit.jpg"><img loading="lazy" src="images/audit.jpg" width="2200" height="1414" alt="Feedback at the side of a live shop page"></a>
 <h2>Describe what happened</h2>
 <p>“I’m looking for a jacket. Does ‘Shop the drop’ take me to all gear or only new arrivals?” gives the designer a question they can investigate.</p>
 <p>Type a note or record up to 90 seconds of audio. The Mac app includes the recording without a transcript. Press <kbd>⌘ Return</kbd> to save.</p>
@@ -87,7 +88,7 @@ open build/Beanie.app</code></pre>
 <section id="design">
 <h1>Visual editing</h1>
 <p>Press <kbd>⌘ 2</kbd> to select a live element. Change its text, size, spacing, fill or typography and see how it fits on the page.</p>
-<a class="shot" href="images/design.jpg"><img loading="lazy" src="images/design.jpg" width="2200" height="1414" alt="The live button selected with the original note visible in the inspector"></a>
+<a class="shot" title="View full-size screenshot" href="images/design.jpg"><img loading="lazy" src="images/design.jpg" width="2200" height="1414" alt="The live button selected with the original note visible in the inspector"></a>
 <h2>Propose a change</h2>
 <p>Double-click text to rewrite it. Drag a selection or resize with its handles. Hold Option to inspect spacing. Use <b>View</b> to test narrower layouts, light and dark appearance, or paused motion.</p>
 <h2>Draw on the canvas</h2>
@@ -97,7 +98,7 @@ open build/Beanie.app</code></pre>
 <section id="system">
 <h1>Design system</h1>
 <p>As you browse, Beanie samples the rendered styles of each page. Open <b>System</b> with <kbd>⌘ 4</kbd> to explore colors, typography, components, CSS variables and motion.</p>
-<a class="shot" href="images/system.jpg"><img loading="lazy" src="images/system.jpg" width="2200" height="1414" alt="Typography, corners, tint and component controls across two pages"></a>
+<a class="shot" title="View full-size screenshot" href="images/system.jpg"><img loading="lazy" src="images/system.jpg" width="2200" height="1414" alt="Typography, corners, tint and component controls across two pages"></a>
 <h2>Share a style across pages</h2>
 <p>Choose <b>Pick from page</b> and click the shop button. Check the matching uses. Apply a new fill and corners to the site, then follow the link. The return button inherits your style and keeps its label.</p>
 <p>Already made a local edit? Use <b>Edit across site</b> to move selected properties to the shared component. Page and individual overrides take priority.</p>

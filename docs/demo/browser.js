@@ -3,20 +3,18 @@ import {shapes} from './icons.js'
 import {pages,labels,headlines,suggestions,fills,ink,initial,change,undo,applyStyle,record,navigate,handoff,brief} from './model.js'
 
 const canvas=document.querySelector('#demo')
-const range=document.querySelector('.wipe input')
-range.oninput=()=>range.parentNode.style.setProperty('--split',range.value+'%')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const atlas=new OffscreenCanvas(2,2)
 let g=atlas.getContext('2d',{alpha:false})
 const paths=Object.fromEntries(Object.entries(shapes).map(([key,path])=>[key,new Path2D(path)]))
 const art={}
 const blue='#245BFF',black='#17191D',muted='#656B77',line='#E4E6EB',fog='#F3F4F7',white='#FFFFFF'
-const fonts='-apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif'
+const fonts='Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif'
 const clamp=(v,l,h)=>Math.max(l,Math.min(v,h))
 let engine,W,H,ratio,mobile,frame,scene,side,wallpaper
 let s=initial(),fields=[],hover='',focus='',editor=null,drag=null,flash='',flashTimer,paintId=0
-let origin=[.5,.5],full=false
-const tour={index:-1,paused:false,timer:null,restore:null}
+let origin=[.5,.5],full=false,changeIndex=0,commentIndex=0,sliderFrame=0
+const tour={index:-1,paused:false,timer:null,restore:null,exploring:false}
 const playing=()=>tour.index>=0
 const bg=()=>s.screen==='share'||s.screen==='compare'
 const hits=(name,x,y,w,h,act,kind='button',extra={})=>{
@@ -85,12 +83,6 @@ function photo(image,x,y,w,h,fx=.5,fy=.5){
 function makeBackdrop(){
   const surface=new OffscreenCanvas(atlas.width,atlas.height),c=surface.getContext('2d')
   c.scale(ratio,ratio)
-  if(!full){
-    c.fillStyle='#F0F1F4';c.fillRect(0,0,W+1,H+1)
-    c.fillStyle='#DADCDF'
-    for(let i=7;i<W;i+=16)for(let j=7;j<H;j+=16)c.fillRect(i,j,1.3,1.3)
-    return surface
-  }
   const l=c.createLinearGradient(0,0,W*.35,H)
   l.addColorStop(0,'#d7e5ef');l.addColorStop(.35,'#f4e3ce');l.addColorStop(.72,'#b3a499');l.addColorStop(1,'#737e88')
   c.fillStyle=l;c.fillRect(0,0,W+1,H+1)
@@ -107,70 +99,72 @@ function makeBackdrop(){
 }
 function geometry(){
   const maxW=mobile?W:Math.min(W,1430)
-  const margin=mobile?9:full?Math.min(64,W*.055):23
-  const foot=mobile?79:72
+  const margin=!full?0:mobile?9:Math.min(64,W*.055)
+  const foot=mobile?78:full?72:54
   const w=maxW-2*margin
-  const h=mobile?H-12-foot:Math.min(H-36-foot,Math.max(527,w*.585))
-  const x=(W-w)/2,y=mobile?10:Math.max(18,(H-h-foot)*.5)
+  const h=!full?H-foot:mobile?H-12-foot:Math.min(H-36-foot,Math.max(527,w*.585))
+  const x=(W-w)/2,y=!full?0:mobile?10:Math.max(18,(H-h-foot)*.5)
   frame={x,y,w,h}
-  const top=mobile?87:61,sideW=mobile?w:Math.min(312,w*.315)
-  const bottom=y+h,sh=mobile?Math.min(Math.max(177,h-top-288),302):h-top
+  const top=mobile?87:57,sideW=mobile?w:clamp(w*.323,265,312)
+  const bottom=y+h,sh=mobile?Math.min(Math.max(157,h-top-344),305):h-top
   scene={x,y:y+top,w:mobile?w:w-sideW,h:sh}
   side={x:mobile?x:x+w-sideW,y:mobile?y+top+sh:y+top,w:sideW,h:mobile?bottom-y-top-sh:h-top}
 }
 function toolbar(){
   const {x,y,w}=frame
-  const cy=y+(mobile?23:30)
+  const cy=y+(mobile?23:28)
   const safe=(act)=>()=>{s.menu=false;act()}
-  if(!mobile){
+  if(!mobile&&full){
     badgeLogo(x+16,cy,23);txt('Beanie',x+44,cy+1,19,710,black,'left',63,fonts,-.057)
   }
-  const left=x+(mobile?7:113)
+  const left=x+(mobile?7:full?113:10)
   control('Back',left,cy-16,30,32,'',safe(()=>go(0)),{glyph:'ArrowLeft',plain:true,off:!s.page})
   if(!mobile)control('Forward',left+30,cy-16,30,32,'',safe(()=>go(1)),{glyph:'ArrowRight',plain:true,off:!!s.page})
   const ax=left+(mobile?33:66),right=x+w
-  const mx=right-458,aw=(mobile?right-110:mx-12)-ax
+  const mx=right-431,aw=(mobile?right-110:mx-12)-ax
   const over=hits('Pages',ax,cy-17,aw,34,()=>{s.menu=!s.menu;draw()})
   box(ax,cy-17,aw,34,9,over?'#e7ebf2':fog)
   icon('Globe',ax+17,cy,15,muted)
-  txt(mobile&&s.page?'Collection':pages[s.page],ax+31,cy+1,13,440,black,'left',aw-55)
+  txt(s.page&&aw<242?'Collection':pages[s.page],ax+31,cy+1,13,440,black,'left',aw-55)
   icon('ChevronDown',ax+aw-15,cy,14,muted)
-  group(['Browse','Design','Comment'],bg()?'':s.mode,mobile?x+8:mx,mobile?y+44:cy-19,mobile?w-16:302,37,setMode,['Globe','MousePointer2','MessageSquare'])
-  if(!mobile)control('Undo',right-151,cy-17,31,34,'',()=>doUndo(false),{glyph:'Undo2',plain:true,off:!s.history.length})
+  group(['Browse','Design','Comment'],bg()?'':s.mode,mobile?x+8:mx,mobile?y+44:cy-19,mobile?w-16:304,37,setMode,['Globe','MousePointer2','MessageSquare'])
   control('Compare',right-(mobile?106:119),cy-17,32,34,'',compare,{glyph:'Eye',plain:true,accent:s.screen==='compare'})
   const sw=mobile?62:76
   control('Share',right-sw-9,cy-17,sw,34,bg()?'Close':'Share',share,{glyph:bg()?'X':'Send',dark:true,size:12})
   box(x,scene.y-1,w,1,0,line)
 }
 function drawMenu(){
-  const x=frame.x+(mobile?30:179),y=frame.y+(mobile?42:50)
+  const x=frame.x+(mobile?30:full?179:76),y=frame.y+(mobile?42:50)
   g.save();g.shadowColor='#0003';g.shadowBlur=20*ratio;box(x,y,240,94,12,white,line);g.restore()
   fields=[]
   for(let i=0;i<2;i++)control('Visit '+i,x+6,y+6+i*41,228,39,i?'Terrain collection':'Terrain home',()=>go(i),{soft:true,accent:s.page===i})
 }
 function website(zone,page,original=false,bare=false){
-  const inset=bare?0:mobile?7:15
+  const inset=bare||!full?0:mobile?7:14
   const x=zone.x+inset,y=zone.y+inset,w=zone.w-2*inset,h=zone.h-2*inset
   const d=original?initial().doc:s.doc,style=d.styles[page]
-  const nav=mobile?32:Math.min(64,w*.085)
+  const nav=mobile?34:clamp(w*.09,46,66)
   const family=d.family==='Serif'?'Georgia,serif':d.family==='Mono'?'Menlo,monospace':fonts
-  if(!bare){
+  if(!bare&&full){
     box(zone.x,zone.y,zone.w,zone.h,0,'#f5f6f9')
     g.fillStyle='#D2D7E1'
     for(let i=zone.x+7;i<zone.x+zone.w;i+=16)for(let j=zone.y+7;j<zone.y+zone.h;j+=16){
       if(i<x||j<y||i>x+w||j>y+h)g.fillRect(i,j,1.3,1.3)
     }
   }
-  clip(x,y,w,h,4)
+  clip(x,y,w,h,full?4:0)
   box(x,y,w,h,0,white)
-  const brandS=mobile?17:Math.min(26,w*.037)
+  const brandS=mobile?17:clamp(w*.039,19,26)
   const m=x+w*.042
   g.save();g.translate(m,y+nav/2-brandS*.35);g.scale(brandS/48,brandS/48);g.fillStyle=black
   g.fill(new Path2D('M0 33 18 2h10L10 33zm15 0L33 2h8l10 31H39L33 21l-7 12z'));g.restore()
-  txt('Terrain',m+brandS*1.17,y+nav/2+1,brandS,730,black,'left',125,fonts,-.052)
-  txt('®',m+brandS*4.44,y+nav/2-brandS*.24,brandS*.4,500)
-  if(!mobile)txt('Men      Women      Gear      Collections      Stories',x+w*.56,y+nav/2+1,Math.min(14,w*.018),490,black,'center',w*.52)
-  if(!bare)hits('Shop navigation',x,y,w,nav,()=>go(1-page))
+  const logoWidth=txt('Terrain',m+brandS*1.17,y+nav/2+1,brandS,730,black,'left',125,fonts,-.052)
+  txt('®',m+brandS*1.17+logoWidth+2,y+nav/2-brandS*.24,brandS*.4,500)
+  const link=page?'Back to home':'Shop collection'
+  const linkWidth=mobile?110:145
+  const overLink=!bare&&hits('Shop navigation',x+w-linkWidth,y,linkWidth,nav,()=>go(1-page))
+  txt(link,x+w-w*.042-21,y+nav/2+.5,mobile?11:13,525,overLink?blue:black,'right')
+  icon(page?'ArrowLeft':'ArrowRight',x+w-w*.042-6,y+nav/2,15,overLink?blue:black)
   const sy=y+nav,sh=h-nav
   if(!page){
     photo(art.trail,x,sy,w,sh,.54)
@@ -182,13 +176,13 @@ function website(zone,page,original=false,bare=false){
     g.drawImage(art.gear,x+w*.045,py,picW,picH)
     ;['Ridge TR 02','Summit Shell','Aero Cap'].forEach((product,i)=>txt(product,x+w*(.05+i*.305),py+picH+sh*.038,mobile?10:14,550))
   }
-  const base=(page?Math.min(sh*.133,w*.072):Math.min(sh*(mobile ? .175 : .205),w*.089))*d.scale/100
+  const base=(page?Math.min(sh*.133,w*.072):Math.min(sh*(mobile ? .175 : .205),w*.097))*d.scale/100
   const title=d.titles[page],lines=title==='Beyond the trail.'?['Beyond','the trail.']:[title]
   const tx=x+w*.07,ty=sy+(page ? .187 : mobile ? .35 : .415)*sh
   const maxW=page?w*.47:w*.59
   let tw=0
-  lines.forEach((v,i)=>{tw=Math.max(tw,Math.min(maxW,txt(v,tx,ty+(i-(lines.length-1)/2)*base*.96,base,605,white,'left',maxW,family,-.05)))})
-  const size=mobile?12:clamp(w*.0205,14,18)
+  lines.forEach((v,i)=>{tw=Math.max(tw,Math.min(maxW,txt(v,tx,ty+(i-(lines.length-1)/2)*base*.96,base,620,white,'left',maxW,family,-.05)))})
+  const size=mobile?13:clamp(w*.023,14,18)
   g.font='580 '+size+'px '+fonts;g.letterSpacing='-.25px'
   const bw=Math.min(w*(page ? .37 : .55),g.measureText(d.text[page]).width+size*5.2)
   const bh=mobile?30:clamp(size*2.88,36,51)
@@ -217,15 +211,19 @@ function website(zone,page,original=false,bare=false){
     }
     target('heading',tx,ty-base*lines.length*.48,tw,base*lines.length*.96)
     target('button',bx,by,bw,bh)
-    const notes=d.notes.filter(n=>n.page===page)
-    const last=notes.at(-1)
-    if(last){
-      const size=mobile?22:29
-      const px=last.target==='heading'?Math.min(tx+tw+size,x+w-size):Math.min(bx+bw+size*.7,x+w-size*.65)
-      const py=last.target==='heading'?ty:by-size*.36
-      box(px-size/2,py-size/2,size,size,[size/2,size/2,size/2,2],blue,white,2)
-      txt(notes.length,px,py+1,mobile?11:13,650,white,'center')
-      hits('Feedback pin',px-18,py-18,36,36,()=>{s.target=last.target;setMode('Comment')})
+    for(const kind of ['button','heading']){
+      const notes=d.notes.filter(n=>n.page===page&&n.target===kind)
+      if(!notes.length)continue
+      const size=mobile?24:28
+      const px=kind==='heading'?Math.min(tx+tw+size,x+w-size):Math.min(bx+bw+size*.7,x+w-size*.65)
+      const py=kind==='heading'?ty:by-size*.36
+      const name=kind==='button'?'Feedback pin':'Heading pin'
+      const hot=hits(name,px-17,py-17,34,34,()=>{s.target=kind;setMode('Comment')})
+      const r=hot?size/2+2:size/2
+      g.save();g.shadowColor='#17203f44';g.shadowBlur=6*ratio;g.shadowOffsetY=2*ratio
+      box(px-r,py-r,r*2,r*2,[r,r,r,3],blue,white,2)
+      g.restore()
+      txt(notes.length,px,py+.5,mobile?11:13,650,white,'center')
     }
   }
   g.restore()
@@ -246,7 +244,7 @@ function panel(){
   const style=s.doc.styles[s.page]
   if(bg()){reviewPanel(L,at,A);return}
   group(['Inspect','System','Playtest'],s.panel,L,at(0),A,mobile?31:36,setPanel)
-  const q=mobile?y+49:at(48)
+  const q=mobile?y+48:at(50)
   if(s.panel==='Playtest'){
     txt('Find a rain jacket',L,at(88),18,610)
     txt(s.running?'Recording visits and marks':s.events.length?'Task ended':'Follow the shop button to start.',L,at(121),13,450,muted)
@@ -262,16 +260,22 @@ function panel(){
     return
   }
   if(s.mode==='Comment'){
-    txt(heading?'Heading feedback':'Button feedback',L,at(84),16,600)
-    const notes=s.doc.notes.filter(n=>n.page===s.page&&n.target===s.target)
-    const latest=notes.at(-1)
-    if(latest){
-      box(L,at(111),A,116*u,10,'#F0F4FF')
-      txt(latest.author,L+12,at(137),13,620,blue)
-      wrap(latest.note,L+12,at(171),A-24,13,black,2,mobile?15:19)
+    const notes=s.doc.notes.filter(n=>n.page===s.page&&n.target===s.target).reverse()
+    commentIndex=clamp(commentIndex,0,Math.max(notes.length-1,0))
+    const current=notes[commentIndex]
+    txt(heading?'Heading':'Button',L,at(81),15,600)
+    if(current){
+      if(notes.length>1){
+        control('Previous note',R-103,at(81)-15,30,30,'',()=>{commentIndex--;draw()},{glyph:'ArrowLeft',off:!commentIndex,plain:true})
+        txt((commentIndex+1)+' / '+notes.length,R-52,at(81)+1,12,510,muted,'center',40)
+        control('Next note',R-30,at(81)-15,30,30,'',()=>{commentIndex++;draw()},{glyph:'ArrowRight',off:commentIndex===notes.length-1,plain:true})
+      }
+      box(L,at(110),A,162*u,10,'#F3F5F9')
+      txt(current.author,L+12,at(110)+18,13,620,blue)
+      wrap(current.note,L+12,at(110)+39,A-24,13,black,Math.floor((162*u-35)/17),17)
     }else txt('No comments here yet.',L,at(155),14,450,muted)
-    control('Add comment',L,at(253),A,36,'Add comment',()=>startText('note'),{dark:true,glyph:'MessageSquare'})
-    control('Edit element',L,at(326),A,35,'Edit this element',()=>setMode('Design'),{soft:true,glyph:'MousePointer2'})
+    control('Add comment',L,at(298),A,36,'Add comment',()=>startText('note'),{dark:true,glyph:'MessageSquare'})
+    control('Edit element',L,at(366),A,35,'Edit this element',()=>setMode('Design'),{soft:true,glyph:'MousePointer2'})
     return
   }
   if(s.mode==='Browse'&&s.panel!=='System'){
@@ -291,108 +295,173 @@ function panel(){
     txt(s.doc.scale+'%',R,at(259),12,460,muted,'right')
     slider('Scale',L+5,at(304),A-10,s.doc.scale,115,v=>s.doc.scale=v,75)
     control('Shared buttons',L,at(363),A,34,'Edit shared buttons',()=>{
-      s.shared=true;s.target='button';s.mode='Design';s.panel='Inspect';draw(4)
+      commit(d=>{d.shared=true;d.styles[1-s.page]={...style}});s.target='button';s.mode='Design';s.panel='Inspect';draw(4)
     },{accent:true,glyph:'LayoutGrid'})
     return
   }
   const n=s.doc.notes.filter(n=>n.page===s.page&&n.target==='button').at(-1)
-  box(L,q,A,mobile?Math.min(50,85*u):85*u,9,'#EFF3FF')
+  const cardH=mobile?49:Math.max(81,at(143)-q)
+  const noteHover=n&&hits('Feedback',L,q,A,cardH,()=>setMode('Comment'))
+  box(L,q,A,cardH,9,noteHover?'#EAF1FF':'#F3F6FB')
   if(!mobile){
-    if(n?.author==='Maya'){clip(L+10,q+10,20,20,10);g.drawImage(art.maya,L+10,q+10,20,20);g.restore()}
-    txt(n?.author||'Component',L+(n?.author==='Maya'?37:10),q+21,13,600)
-    txt(n?'Feedback':'2 pages',R-10,q+21,12,530,blue,'right')
+    if(n?.author==='Maya'){clip(L+11,q+10,21,21,11);g.drawImage(art.maya,L+11,q+10,21,21);g.restore()}
+    txt(n?.author||'Component',L+(n?.author==='Maya'?39:11),q+21,13,600)
+    if(n)icon('MessageSquare',R-18,q+21,15,muted)
   }
-  wrap(n?.note||'The return link shares the button style. Keep its label local.',L+10,q+(mobile?14:46),A-20,13,black,2,mobile?16:18)
-  hits('Feedback',L,q,A,85*u,()=>setMode('Comment'))
-  txt('Button text',L,at(169),13,570)
-  control('Try fix',R-72,at(169)-13,72,26,value===suggestions[s.page]?'Restore':'Try fix',()=>commit(d=>d.text[s.page]=value===suggestions[s.page]?labels[s.page]:suggestions[s.page],1),{accent:true,glyph:'Wand2',size:12})
-  control('Edit label',L,at(193),A,mobile?30:36,value,()=>startText('text'),{glyph:'Pencil',soft:true})
-  txt('Fill',L,at(mobile?252:260),13,590);txt(style.fill,R,at(mobile?252:260),12,450,muted,'right')
+  wrap(n?.note||'Same button style, different label.',L+11,q+(mobile?16:47),A-22,13,black,2,mobile?16:18)
+  const actionY=at(mobile?164:176)
+  const restore=value===suggestions[s.page]
+  txt('Button text',L,actionY,13,560)
+  control('Try fix',R-84,actionY-14,84,28,restore?'Restore':'Try fix',()=>commit(d=>d.text[s.page]=restore?labels[s.page]:suggestions[s.page],1),{accent:true,glyph:restore?'Undo2':'Wand2',size:13})
+  const ty=actionY+19
+  const over=hits('Edit label',L,ty,A,34,()=>startText('text'))
+  box(L,ty,A,34,7,white,over?blue:'#D9DDE5')
+  txt(value,L+11,ty+17.5,13,460,black,'left',A-41)
+  icon('Pencil',R-17,ty+17,14,muted)
+  txt('Fill',L,at(261),13,560);txt(style.fill,R,at(261),12,460,muted,'right')
   fills.forEach((color,i)=>{
-    const cx=L+13+i*(A-26)/6,cy=at(mobile?299:296),r=mobile?10:11
-    box(cx-r,cy-r,r*2,r*2,r,color,'#00000012')
+    const cx=L+13+i*(A-26)/6,cy=at(296),r=11.5
+    box(cx-r,cy-r,r*2,r*2,r,color,'#15193120')
     if(color===style.fill||hover==='Color '+i)box(cx-r-3,cy-r-3,r*2+6,r*2+6,r+3,null,blue,1.7)
+    if(color===style.fill)icon('Check',cx,cy,14,ink(color))
     hits('Color '+i,cx-15,cy-15,30,30,()=>commit(()=>applyStyle(s,'fill',color),1))
   })
-  txt('Corners',L,at(mobile?344:341),13,570);txt(style.radius+' px',R,at(mobile?344:341),12,450,muted,'right')
-  slider('Corners',L+5,at(mobile?381:372),A-10,style.radius,28,v=>applyStyle(s,'radius',v))
-  const cy=at(mobile?423:417)
-  box(L,cy-8,16,16,4,s.shared?blue:white,s.shared?blue:line)
-  if(s.shared)icon('Check',L+8,cy,13,white)
-  txt('Share style across both pages',L+24,cy+1,13,480,black,'left',A-24)
-  hits('Shared',L,cy-13,A,26,()=>{
-    s.shared=!s.shared
-    if(s.shared)commit(d=>d.styles[1-s.page]={...style},1)
-    else draw()
+  txt('Corners',L,at(343),13,565);txt(style.radius+' px',R,at(343),12,460,muted,'right')
+  slider('Corners',L+6,at(374),A-12,style.radius,28,v=>applyStyle(s,'radius',v))
+  const cy=at(418)
+  box(L,cy-8,16,16,4,s.doc.shared?blue:white,s.doc.shared?blue:'#C2C7CF')
+  if(s.doc.shared)icon('Check',L+8,cy,13,white)
+  txt('Apply style to both pages',L+24,cy+.5,13,470,black,'left',A-24)
+  hits('Shared',L,cy-15,A,30,()=>{
+    commit(d=>{
+      d.shared=!d.shared
+      if(d.shared)d.styles[1-s.page]={...style}
+    },1)
   })
 }
 function reviewPanel(x,at,w){
-  const data=handoff(s),share=s.screen==='share'
-  txt(share?'Developer handoff':'Before and after',x,at(29),18,635)
-  txt('Drag the divider to compare.',x,at(68),13,450,muted)
-  group(['Home','Collection'],s.page?'Collection':'Home',x,at(94),w,34,n=>{s.page=+(n==='Collection');s.split=s.page ? .81 : .215;draw(2)})
-  txt([[data.feedback.length,'note'],[data.edits.length,'edit'],[data.events.length,'step']].map(([n,k])=>n+' '+k+(n===1?'':'s')).join('   ·   '),x,at(178),13,530,black,'left',w)
-  control('Save HTML',x,at(211),w,36,'Save review.html',()=>download(true),{dark:true,glyph:'Download'})
+  const data=handoff(s)
+  const changes=data.edits.filter(e=>!e.url||e.url===pages[s.page]).flatMap(e=>
+    Object.entries(e.set).map(([field,to])=>({selector:e.selector,field,from:e.original[field],to})))
+  for(const note of data.feedback){
+    if(note.url===pages[s.page])changes.push({...note,field:'comment'})
+  }
+  changeIndex=clamp(changeIndex,0,Math.max(changes.length-1,0))
+  const item=changes[changeIndex]
+  txt(s.screen==='share'?'Review & export':'Before and after',x,at(24),17,620)
+  group(['Home','Collection'],s.page?'Collection':'Home',x,at(55),w,34,n=>{
+    changeIndex=0;s.page=+(n==='Collection');s.split=.52;draw(2)
+  })
+  if(item){
+    txt(item.selector+'  /  '+item.field,x,at(138),12,540,black,'left',w-(changes.length>1?99:0),'Menlo, monospace')
+    if(changes.length>1){
+      control('Previous change',x+w-94,at(138)-15,29,30,'',()=>{changeIndex--;draw()},{glyph:'ArrowLeft',plain:true,off:!changeIndex})
+      txt((changeIndex+1)+' / '+changes.length,x+w-47,at(138),12,520,muted,'center',35)
+      control('Next change',x+w-29,at(138)-15,29,30,'',()=>{changeIndex++;draw()},{glyph:'ArrowRight',plain:true,off:changeIndex===changes.length-1})
+    }
+  }
+  if(item?.note){
+    box(x,at(161),w,at(260)-at(161),7,'#F3F5F9')
+    wrap(item.author+' · '+item.note,x+10,at(161)+15,w-20,13,black,Math.floor((at(260)-at(161)-9)/17),17)
+  }else if(item){
+    const row=(v,y,sign,bg,fg)=>{
+      box(x,y,w,28,5,bg)
+      txt(sign,x+9,y+14,14,510,fg)
+      const swatch=String(v).startsWith('#')
+      if(swatch)box(x+27,y+7,14,14,4,v,'#0002')
+      txt(v,x+(swatch?48:27),y+14.5,13,510,fg,'left',w-(swatch?58:38))
+    }
+    row(item.from,at(161),'−','#FFF1EE','#983922')
+    row(item.to,at(161)+31,'+','#EAF8F0','#186545')
+  }else{
+    txt('No changes on this page',x,at(144),14,570)
+    wrap('Add a comment or edit the design to include this page in your review.',x,at(180),w,13,muted)
+  }
+  const hh=at(269)
+  control('Save HTML',x,hh,w,35,'Save review.html',()=>download(true),{dark:true,glyph:'Download'})
   const size=(w-8)/2
-  control('Save JSON',x,at(282),size,34,'JSON',()=>download(false),{soft:true,glyph:'Braces'})
-  control('Copy brief',x+size+8,at(282),size,34,'Copy brief',copyBrief,{soft:true,glyph:'Copy'})
-  control('Continue editing',x,at(365),w,34,'Continue editing',shareClose,{accent:true,glyph:'MousePointer2'})
+  control('Save JSON',x,hh+42,size,33,'JSON',()=>download(false),{soft:true,glyph:'Braces'})
+  control('Copy brief',x+size+8,hh+42,size,33,'Copy brief',copyBrief,{soft:true,glyph:'Copy'})
+  control('Continue editing',x,at(392),w,31,'Continue editing',shareClose,{plain:true,glyph:'MousePointer2'})
 }
 function compareScene(){
   const {x,y,w,h}=scene
-  website(scene,s.page,true,true)
-  const dx=x+w*s.split
-  clip(dx,y,x+w-dx,h)
-  website(scene,s.page,false,true)
-  g.restore()
-  box(dx-1,y,2,h,0,white)
-  box(dx-18,y+h*.5-18,36,36,18,white,line)
-  icon('MoveHorizontal',dx,y+h*.5,19)
-  for(const [text,xp] of [['Before',x+9],['After',x+w-70]]){
-    const py=s.page?y+h-31:y+(mobile?32:Math.min(64,w*.085))+7
-    box(xp,py,61,23,6,black);txt(text,xp+30,py+12,12,520,white,'center')
+  const nav=mobile?34:clamp(w*.09,46,66)
+  const view=s.compareView
+  website(scene,s.page,view!=='After',true)
+  if(view==='Split'){
+    const dx=x+w*s.split,mid=y+(h+nav)/2
+    clip(dx,y+nav,x+w-dx,h-nav)
+    website(scene,s.page,false,true)
+    g.restore()
+    box(dx-1,y+nav,2,h-nav,0,white)
+    box(dx-18,mid-18,36,36,18,white,line)
+    icon('MoveHorizontal',dx,mid,19)
+    hits('Divider',x,y+nav,w,h-nav,p=>s.split=clamp((p-x)/w,.04,.96),'slider',
+      {min:4,max:96,value:Math.round(s.split*100),update:n=>s.split=n/100})
   }
-  hits('Divider',x,y,w,h,p=>s.split=clamp((p-x)/w,.04,.96),'slider',{min:4,max:96,value:Math.round(s.split*100),update:n=>s.split=n/100})
+  const sw=mobile?185:226,bh=mobile?32:36
+  box(x+w-sw-14,y,sw+14,nav,0,white)
+  group(['Before','Split','After'],view,x+w-sw-6,y+(nav-bh)/2,sw,bh,n=>{s.compareView=n;draw(4)})
 }
 function transport(){
   const {x,w}=frame
-  const y=frame.y+frame.h+12,active=playing(),done=tour.index===steps.length-1
-  const message=flash||(active?steps[tour.index][0]:bg()?'Your changes stay in this tab until you save them.':s.mode==='Comment'?'Pick a heading or button to leave a note.':s.mode==='Browse'?'Follow the link or switch to Design.':s.panel==='System'?'Try a new heading style on both pages.':s.panel==='Playtest'?'Start a test, then follow the shop link.':'Try a new label or color on the selected button.')
+  const y=frame.y+frame.h+(full?12:5),active=playing(),done=tour.index===steps.length-1
+  const tips={
+    Reset:'Reset edits and comments · Undo to restore',Undo:'Undo the last change',Redo:'Redo the last change',
+    Compare:'Compare before and after',Share:'Review changes and export',Expand:full?'Return to the guide':'Open the full-screen demo',
+    'Exit tour':'Return to your own edits',Pages:'Switch between home and collection',
+    'Try fix':s.doc.text[s.page]===suggestions[s.page]?'Restore the original text':'Try “'+suggestions[s.page]+'” on this button',
+    'Edit label':'Type a new label on this page',Shared:'Keep the fill and corners in sync across pages',
+    heading:'Select this heading',button:'Select this button','Feedback pin':'Open feedback for this element',
+    Tour:'Play the guided review · 18 seconds'
+  }
+  const help=playing()||mobile?'':tips[focus||hover]
+  const count=handoff(s).edits.length
+  const hint=bg()?(s.compareView==='Split'?'Drag the divider to compare.':'Switch between Before, Split and After.'):
+    s.panel==='Playtest'?s.running?'Mark a hesitation or follow the shop link.':'Start a test to capture the shopper’s path.':
+    s.panel==='System'?'Try a new heading style on both pages.':
+    s.mode==='Comment'?'Select a heading or button to leave a note.':
+    s.mode==='Browse'?'Follow the link to check the other page.':
+    count?'Choose Share to inspect your edits.':'Try a clearer button label with Try fix.'
+  const message=flash||help||(active?(tour.exploring?'Tour copy · Your earlier edits are saved.':steps[tour.index][0]):hint)
   const bh=mobile?32:38
   const pause=active&&!tour.paused&&!done
-  const controlsW=mobile?Math.min(w,376):w
+  const controlsW=mobile?Math.min(w-8,380):w-(full?0:16)
   const X=x+(w-controlsW)/2
-  box(X,y,controlsW,bh+4,11,'#FFFFFFED')
-  control('Tour',X+3,y+2,112,bh,!active?'Play tour':done?'Replay':pause?'Pause':'Resume',toggleTour,{plain:true,glyph:pause?'Pause':done?'RotateCw':'Play'})
+  if(!full)box(0,y-5,W,1,0,line)
+  box(X,y,controlsW,bh+4,11,white)
+  control('Tour',X+3,y+2,112,bh,!active?'Play tour':done?'Replay':pause?'Pause':'Resume',toggleTour,{plain:true,glyph:pause?'Pause':done?'RotateCw':'Play',accent:!active})
   let right=X+controlsW-4
   const tool=(name,glyph,action,off=false)=>{
     right-=mobile?33:39
     control(name,right,y+2,mobile?33:39,bh,'',action,{plain:true,glyph,off})
   }
-  tool('Expand',full?'X':'Maximize',()=>expand(!full))
+  if(full)tool('Expand','X',()=>expand(false))
   if(active){
-    tool('Exit tour','RotateCw',()=>endTour(true))
+    control('Exit tour',right-81,y+2,81,bh,'Exit tour',()=>endTour(true),{plain:true});right-=81
     tool('Next','ArrowRight',()=>runStep(tour.index+1),done)
-    txt((tour.index+1)+' / '+steps.length,right-8,y+bh/2+3,12,550,muted,'right')
-    right-=54
+    if(!mobile||right-X>=164)txt((tour.index+1)+' / '+steps.length,right-8,y+bh/2+3,12,550,muted,'right')
+    right-=45
   }else{
     tool('Reset','RotateCw',reset)
     tool('Redo','Redo2',()=>doUndo(true),!s.future.length)
-    if(mobile)tool('Undo','Undo2',()=>doUndo(false),!s.history.length)
+    tool('Undo','Undo2',()=>doUndo(false),!s.history.length)
   }
   if(mobile){
-    txt(message,W/2,y+52,12,550,full?white:muted,'center',W-22)
-  }else txt(message,(X+118+right)/2,y+bh/2+3,14,490,black,'center',right-X-135)
+    txt(message,W/2,y+53,12,490,full?white:muted,'center',W-22)
+  }else txt(message,(X+118+right)/2,y+bh/2+3,13,460,muted,'center',right-X-135)
 }
 function compose(){
   g.setTransform(1,0,0,1,0,0)
-  g.drawImage(wallpaper,0,0)
+  if(full)g.drawImage(wallpaper,0,0)
+  else{g.fillStyle=white;g.fillRect(0,0,atlas.width,atlas.height)}
   g.scale(ratio,ratio)
   fields=[]
   const {x,y,w,h}=frame
-  g.save();g.shadowColor=full?'#1721313D':'#17213121';g.shadowBlur=16*ratio;g.shadowOffsetY=4*ratio
+  g.save();if(full){g.shadowColor='#1721313D';g.shadowBlur=16*ratio;g.shadowOffsetY=4*ratio}
   box(x,y,w,h,14,white);g.restore()
-  clip(x,y,w,h,14)
+  clip(x,y,w,h,full?14:0)
   toolbar()
   if(bg())compareScene()
   else website(scene,s.page)
@@ -409,7 +478,7 @@ function draw(effect=0,dir=1){
   cancelAnimationFrame(paintId)
   compose()
   engine.upload(atlas)
-  const duration=(!effect||reduced.matches)?0:[0,595,650,680,345][effect]
+  const duration=(!effect||reduced.matches)?0:(playing()?[0,530,600,640,280]:[0,310,390,365,195])[effect]
   const start=performance.now(),[ox,oy]=origin
   const tick=now=>{
     const t=duration?clamp((now-start)/duration,0,1):1
@@ -422,21 +491,29 @@ function resize(){
   if(!engine)return
   const bounds=canvas.getBoundingClientRect()
   if(!bounds.width||!bounds.height)return
+  const signature=[bounds.width,bounds.height,devicePixelRatio,full].join(':')
+  if(resize.signature===signature)return
+  resize.signature=signature
   mobile=bounds.width<=620||bounds.width/bounds.height<.98
-  W=mobile?clamp(bounds.width,340,520):clamp(bounds.width,944,1620)
+  W=mobile?clamp(bounds.width,324,585):clamp(bounds.width,full?944:758,1620)
   H=W*bounds.height/bounds.width
   if(mobile&&H<680){W*=680/H;H=680}
-  if(!mobile&&H<610){W*=610/H;H=610}
+  if(full&&!mobile&&H<610){W*=610/H;H=610}
   ratio=Math.min(Math.max(1,devicePixelRatio)*bounds.width/W,2.1,3200/W,3000/H)
   canvas.width=atlas.width=Math.round(W*ratio);canvas.height=atlas.height=Math.round(H*ratio)
-  engine.resize(atlas.width,atlas.height);geometry();wallpaper=makeBackdrop();draw()
+  engine.resize(atlas.width,atlas.height);geometry();wallpaper=full?makeBackdrop():atlas;draw()
 }
 function expand(on){
   full=on
   document.body.classList.toggle('expanded',on)
-  if(location.hash!==(full?'#demo':''))history.replaceState(null,'',full?'#demo':location.pathname+location.search)
-  resize();canvas.focus({preventScroll:true})
-  if(!on)canvas.scrollIntoView({block:'center',behavior:'instant'})
+  if(on&&location.hash!=='#demo')history.replaceState(null,'','#demo')
+  if(!on&&location.hash==='#demo')history.replaceState(null,'',location.pathname+location.search)
+  resize()
+  if(on)canvas.focus({preventScroll:true})
+  else if(!document.querySelector('#overview').hidden){
+    document.querySelector('#open').focus({preventScroll:true})
+    if(canvas.getBoundingClientRect().bottom<0)canvas.scrollIntoView({block:'center',behavior:'instant'})
+  }
 }
 function notify(text){
   flash=text;clearTimeout(flashTimer);draw()
@@ -444,13 +521,18 @@ function notify(text){
 }
 function commit(action,fx=0){change(s,action);draw(fx)}
 function doUndo(reverse){undo(s,reverse);draw(4)}
-function reset(){s=initial();editor=null;hover='';draw(3,-1)}
+function reset(){
+  // Keep the playtest timeline intact. Undo restores the previous document.
+  editor=null;hover='';commentIndex=0;changeIndex=0
+  commit(d=>Object.assign(d,initial().doc),3)
+}
 function go(page){
   s.menu=false;s.screen='edit';navigate(s,page)
   if(s.panel!=='Playtest')s.panel='Inspect'
   draw(2,page?1:-1)
 }
 function setMode(mode){
+  commentIndex=0
   s.screen='edit';s.mode=mode;s.panel='Inspect';s.menu=false;draw(4)
 }
 function setPanel(panel){
@@ -461,8 +543,8 @@ function toggleTest(){
   else{s.running=true;s.started=performance.now();s.events=[];record(s,'Start')}
   draw(1)
 }
-function compare(){if(bg())shareClose();else{s.screen='compare';s.split=s.page ? .81 : .215;draw(3)}}
-function share(){if(bg())shareClose();else{s.screen='share';s.menu=false;s.split=s.page ? .81 : .215;draw(3)}}
+function compare(){changeIndex=0;if(bg())shareClose();else{s.screen='compare';s.compareView='Split';s.split=.52;draw(3)}}
+function share(){changeIndex=0;if(bg())shareClose();else{s.screen='share';s.compareView='After';s.menu=false;s.split=.52;draw(3)}}
 function shareClose(){s.screen='edit';draw(3,-1)}
 function startText(kind){
   const value=kind==='note'?'':s.doc[s.target==='heading'?'titles':'text'][s.page]
@@ -484,7 +566,7 @@ function finishEditor(save){
       if(kind==='note')d.notes.push({author:'You',page:s.page,target:s.target,note:value.trim()})
       else d[s.target==='heading'?'titles':'text'][s.page]=value.trim()
     })
-    if(kind==='note'){s.mode='Comment';record(s,'Comment')}
+    if(kind==='note'){s.mode='Comment';commentIndex=0;record(s,'Comment')}
   }
   draw(save?1:0)
 }
@@ -543,7 +625,7 @@ const steps=[
   ['Share the fill and corners across the site.',()=>{applyStyle(s,'fill','#CAFF75');applyStyle(s,'radius',8)}],
   ['Follow the link. The label stays local.',()=>navigate(s,1)],
   ['Try a new typeface on both pages.',()=>{s.panel='System';s.mode='Design';s.doc.family='Serif'}],
-  ['Compare the result and save the review.',()=>{s.screen='share';s.page=0;s.split=.215;s.path.push(pages[0])}]
+  ['Compare the result and save the review.',()=>{s.screen='share';s.compareView='After';s.page=0;s.split=.52;s.path.push(pages[0])}]
 ]
 function schedule(){
   clearTimeout(tour.timer)
@@ -551,19 +633,22 @@ function schedule(){
 }
 function runStep(i){
   if(i>=steps.length)return
-  tour.index=i;steps[i][1]();schedule()
+  changeIndex=0;commentIndex=0
+  s.screen='edit';s.menu=false
+  tour.exploring=false;tour.index=i;steps[i][1]();schedule()
   origin=[.43,.47]
   draw([4,1,1,2,1,3][i])
 }
 function toggleTour(){
   if(!playing()||tour.index===steps.length-1){
-    if(!playing())tour.restore=s
+    if(!playing()){tour.restore=s;tour.started=performance.now()}
+    tour.exploring=false
     s=initial();tour.paused=false;runStep(0)
-  }else{tour.paused=!tour.paused;schedule();draw()}
+  }else{tour.exploring=false;tour.paused=!tour.paused;schedule();draw()}
 }
 function endTour(restore){
   clearTimeout(tour.timer)
-  if(restore)s=tour.restore
+  if(restore){s=tour.restore;if(s.running)s.started+=performance.now()-tour.started}
   tour.index=-1;tour.restore=null;draw()
 }
 canvas.addEventListener('pointerleave',()=>{if(hover&&!paintId&&!drag){hover='';draw()}})
@@ -573,19 +658,27 @@ const pos=e=>{
 }
 const fieldAt=(x,y)=>fields.findLast(a=>x>=a.x&&x<=a.x+a.w&&y>=a.y&&y<=a.y+a.h)
 function activate(f,x,y){
-  if(playing()&&!['Tour','Next','Exit tour','Expand'].includes(f.name))endTour(false)
+  if(playing()&&!['Tour','Next','Exit tour','Expand'].includes(f.name)){
+    clearTimeout(tour.timer);tour.paused=true;tour.exploring=true
+  }
   origin=[x/W,y/H]
   f.act(x,y)
 }
 canvas.addEventListener('pointermove',e=>{
   const [x,y]=pos(e)
-  if(drag?.field.kind==='slider'){drag.field.act(x,y);draw();return}
+  if(drag?.field.kind==='slider'){
+    drag.field.act(x,y)
+    if(!sliderFrame)sliderFrame=requestAnimationFrame(()=>{sliderFrame=0;draw()})
+    return
+  }
+  if(e.pointerType==='touch')return
   const f=fieldAt(x,y)
   canvas.style.cursor=f?.kind==='slider'?'ew-resize':f?'pointer':'default'
   const next=f?.name||''
   if(next!==hover&&!paintId&&!drag){hover=next;focus='';draw()}
 })
 canvas.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0)return
   const [x,y]=pos(e),field=fieldAt(x,y)
   focus=''
   if(!field){if(s.menu){s.menu=false;draw()}return}
@@ -594,14 +687,21 @@ canvas.addEventListener('pointerdown',e=>{
   if(field.kind==='slider'){activate(field,x,y);draw()}
 })
 function release(e){
-  if(!drag)return
+  if(!drag||!e.isPrimary)return
   const {field,prior}=drag
   drag=null
   const [x,y]=pos(e)
   if(field.kind==='slider'){
-    if(field.name!=='Divider'&&JSON.stringify(prior)!==JSON.stringify(s.doc)){
-      s.history.push(prior);s.future=[];draw()
+    if(e.type==='pointercancel'){
+      s.doc=prior
+      if(field.name==='Divider')s.split=field.value/100
+      draw();return
     }
+    field.act(x,y)
+    if(field.name!=='Divider'&&JSON.stringify(prior)!==JSON.stringify(s.doc)){
+      s.history.push(prior);s.future=[]
+    }
+    draw()
   }else if(e.type==='pointerup'&&fieldAt(x,y)?.name===field.name)activate(field,x,y)
 }
 canvas.addEventListener('pointerup',release)
@@ -648,6 +748,7 @@ document.addEventListener('visibilitychange',()=>{
 function route(){
   if(location.hash==='#demo'&&!full)expand(true)
   else if(location.hash!=='#demo'&&full)expand(false)
+  if(document.querySelector('#overview').hidden&&playing()){tour.paused=true;schedule()}
 }
 window.addEventListener('hashchange',route)
 document.querySelector('#open').onclick=e=>{e.preventDefault();expand(true)}
@@ -656,9 +757,10 @@ async function boot(){
     const response=await fetch(new URL('../images/'+name+'.jpg',import.meta.url))
     art[name]=await createImageBitmap(await response.blob())
   }))
+  await document.fonts.ready
   engine=await renderer(canvas,()=>{canvas.dataset.renderer='lost';flash='Graphics device lost. Reload to restart.'})
-  canvas.dataset.renderer=engine.name
-  resize();route()
+  resize();route();canvas.dataset.renderer=engine.name
   new ResizeObserver(resize).observe(canvas)
+  window.addEventListener('resize',resize)
 }
 boot().catch(err=>{console.error(err);canvas.style.visibility="hidden";document.querySelector('#open').href='terrain.html';document.querySelector('#open').onclick=null})
