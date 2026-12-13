@@ -1,40 +1,34 @@
-<div align="center">
-  <img src="docs/images/beanie.svg" alt="" width="58">
-  <h1>Beanie</h1>
-  <p><strong>A browser for design reviews and live playtests.</strong></p>
-  <p>See where people hesitate, try a fix on the actual page and hand an engineer the exact change.</p>
-  <p><a href="https://moldandyeast.github.io/beanie/"><b>Tour Beanie ↗</b></a> &nbsp; · &nbsp; <a href="https://moldandyeast.github.io/beanie/terrain.html">Open an interactive review</a> &nbsp; · &nbsp; <a href="#build-on-macos">Build on macOS</a></p>
-</div>
+# Beanie
 
-[![A finding about an unclear link alongside the selected Shop trail gear button and its typography controls](docs/images/design.jpg)](docs/images/design.jpg)
+**A macOS browser for design reviews and playtests.** Open a website, pin feedback to the element that caused confusion and try a fix on the live page. Beanie records what changed so a developer or coding agent can find the same element and implement the fix.
 
-## Start with a moment of doubt
+[Try the interactive demo](https://moldandyeast.github.io/beanie/#demo) · [Open a sample review](https://moldandyeast.github.io/beanie/terrain.html) · [Build for Mac](#build-on-macos)
 
-A tester wants a rain jacket. They pause at **Shop the drop**. Does it lead to all the trail gear or just new releases?
+[![Beanie editing the shop button on Terrain. The inspector shows the tester’s original question alongside the new label.](docs/images/design.jpg)](https://moldandyeast.github.io/beanie/)
 
-Press **Stuck** to mark the moment, then pin a note to the link. The playtest keeps the task, page visits and feedback together. Choose **Try fix** to edit the label in place. Run the same task again and compare what happened.
+## What it does
 
-[![Beanie playtest showing a hesitation and a pinned note on the shop link](docs/images/playtest.jpg)](docs/images/playtest.jpg)
+| Feature | How it works |
+| --- | --- |
+| [Playtests](https://moldandyeast.github.io/beanie/#playtest) | Set a task, record page visits, mark a hesitation and compare a second attempt. Capture screens on a flow canvas. |
+| [Comments and voice](https://moldandyeast.github.io/beanie/#feedback) | Click an element to attach a note or voice recording. Keep the comment linked to the proposed fix. |
+| [Visual editing](https://moldandyeast.github.io/beanie/#design) | Change copy, typography, spacing and layout. Draw new elements on the canvas and compare the result at different widths. |
+| [Design system](https://moldandyeast.github.io/beanie/#system) | Explore sampled colors, type, CSS variables, components and motion. Apply a style to one page or matching elements across the site. |
+| [HTML review](https://moldandyeast.github.io/beanie/#review) | Save an offline file with feedback, captured comparisons and structured changes. Choose a project, playtest or site-wide review. |
+| [Coding agents](https://moldandyeast.github.io/beanie/#agents) | Extract JSON from a review or connect a local MCP client to read findings, reply and update their status. |
 
-## Take one fix across the site
+## A review from start to finish
 
-Open **System** with ⌘4. Pick a button on the live page to see where its style appears. Move just the color and corners into the shared component. The return link on the next page keeps its own copy.
+1. **Observe.** Ask someone to find a rain jacket on Terrain. They pause at “Shop the drop.” Mark **Stuck** and pin their question to the button.
+2. **Try a fix.** Open the finding and change the label to “Shop trail gear.” Retest the task to see whether the new wording helps.
+3. **Choose the scope.** Share the button’s fill and corners with its matching component on the collection page. Keep “Back to home” on the return link.
+4. **Hand it off.** Capture a comparison and save the review. An engineer can see what the tester saw, why the label changed and which styles should carry across pages.
 
-[![Beanie System showing site typography, corners, tint and the component library](docs/images/system.jpg)](docs/images/system.jpg)
-
-The wand in the address bar toggles shared styles. Individual edits remain visible. Use **Before** to see the original page. Changes stay local to the project and apply to matching elements on the same origin.
-
-## Send one file
-
-Capture a comparison on each page. Choose **Share** in System to save a self-contained HTML review. A teammate can open it offline, drag each divider and download the developer brief or structured JSON. The report includes observed values, proposed styles, selectors and matching pages.
-
-[![The collection page inherits the redesigned button, typography and color palette](docs/images/collection.jpg)](https://moldandyeast.github.io/beanie/terrain.html)
-
-[**Try the two-page review ↗**](https://moldandyeast.github.io/beanie/terrain.html) · [Read the handoff format](Guide.md#give-the-review-to-a-coding-agent)
+The [web demo](https://moldandyeast.github.io/beanie/) lets you try this on a two-page shop. Its canvas uses WebGPU when available and Canvas 2D otherwise. The Mac app adds browsing on your own sites, voice notes, flow capture, full reports and the agent connection.
 
 ## Build on macOS
 
-Use an Apple silicon Mac with macOS 13 or later and Xcode selected. The local build is ad hoc signed. The app runs without Node or a cloud account.
+Use an Apple silicon Mac with macOS 13 or later and Xcode selected. The app builds from source with a local ad hoc signature. It runs without a Node installation or cloud account.
 
 ```sh
 git clone https://github.com/moldandyeast/beanie.git
@@ -43,20 +37,35 @@ bash build.sh
 open build/Beanie.app
 ```
 
-Try the included fictional Terrain shop, or press ⌘L to enter a website. ⌘1 browses, ⌘2 edits, ⌘3 comments and ⌘4 opens System. If you have an older build open, save your draft and quit it first. Versions share local project storage.
+Open the included Terrain shop or press **⌘L** to enter a website. **⌘1** browses, **⌘2** edits, **⌘3** comments and **⌘4** opens System. If an older build is open, save the draft and quit it first. Versions share local project storage.
 
-<details>
-<summary><b>Inside the app</b></summary>
+## What a developer receives
 
-- [Swift shell](main.swift) hosts the website and editor in WebKit. [The editor](Resources/Studio/editor.js) runs in a dedicated content world in the main document.
-- [Site styles](Resources/Studio/site.js) and [the library](Resources/Studio/library.js) connect rendered styles to scoped proposals. [The state reducer](Resources/Studio/state.js) groups changes for undo.
-- [Site reports](Resources/Studio/site-report.js) package the evidence. Run <code>node read-handoff.mjs docs/terrain.html</code> to inspect the sample data.
-- [The optional MCP bridge](mcp.swift) lets a compatible local client read feedback, reply and update status. Review the [connection and data notes](Guide.md#give-the-review-to-a-coding-agent) before linking a client.
+The [desktop example](https://moldandyeast.github.io/beanie/terrain.html) contains two pages with draggable comparisons. Its embedded `beanie-manifest` JSON records the page, selector, original values and proposed edits. For example, the shared shop button has the following proposed styles.
 
-</details>
+```json
+{
+  "selector": "div[role=\"button\"].shop",
+  "set": {
+    "background-color": "#242318",
+    "color": "#fff4de",
+    "border-radius": "8px"
+  }
+}
+```
 
-## Boundaries
+To inspect the complete example with Node 22 or later, run the bundled reader. It extracts the manifest without executing the report.
 
-Beanie infers components from rendered pages. Inspect matches before applying a change. Embedded frames, closed shadow trees and unseen states can limit coverage. Browsing can submit real forms. Check screenshots, URLs, voice notes and page content for sensitive information before sharing.
+```sh
+node read-handoff.mjs docs/terrain.html > review.json
+```
 
-[User guide](Guide.md) · [Design research and verification](Audit.md) · [Reproduce the tests](tests/README.md) · [Test results](tests/results.txt) · [Demo assets](Visual%20assets.md) · [Lucide credits](Resources/Lucide-LICENSE.txt)
+For a live connection, choose **Share → Other formats & coding agents → Connect an agent** in the Mac app. The [connection guide](Guide.md#give-the-review-to-a-coding-agent) covers configuration and data access.
+
+## Scope and privacy
+
+Edits stay in your local preview. Browsing can still submit real forms. Beanie infers component families from the pages you visit. Verify selectors in the codebase, especially on dynamic pages. Embedded frames and closed shadow trees can limit selection.
+
+Inspect URLs, page text, screenshots and recordings before sharing. A connected coding client may forward data to a remote model.
+
+[User guide](Guide.md) · [Research](Audit.md) · [Tests](tests/README.md) · [Demo assets](Visual%20assets.md) · [Icon credits](Resources/Lucide-LICENSE.txt)

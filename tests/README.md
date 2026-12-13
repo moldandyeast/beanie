@@ -81,4 +81,4 @@ The optional command `bash tests/native.sh --live` loads public pages on example
 
 ## Website walkthrough
 
-Run `node tests/showcase.cjs` to test the static site in Chromium with the Playwright installation above. This uses a temporary loopback web server. Pass `--public` to check GitHub Pages after deployment. The test verifies two-page editing, local overrides, export contents, tour controls and restoring visitor edits. It also checks the product screenshots, comparison slider and downloaded sample at desktop and phone sizes.
+Install WebKit with `npx playwright install webkit` in addition to Chromium. Run `node tests/showcase.cjs` to test the website in both browsers. This uses a temporary loopback web server. Pass `--public` to check GitHub Pages after deployment. The test verifies two-page editing, local overrides, export contents, tour controls and restoring visitor edits. It also checks the product screenshots, comparison slider and downloaded sample at desktop and phone sizes.
