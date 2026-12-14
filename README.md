@@ -17,6 +17,16 @@
 | [HTML review](https://moldandyeast.github.io/beanie/#review) | Save an offline file with feedback, captured comparisons and structured changes. Choose a project, playtest or site-wide review. |
 | [Coding agents](https://moldandyeast.github.io/beanie/#agents) | Extract JSON from a review or connect a local MCP client to read findings, reply and update their status. |
 
+## Try a change in JavaScript
+
+Paste this into **System → Selector rules** on Terrain home.
+
+```js
+$('.shop').text('Shop trail gear').css({ backgroundColor: '#caff75', borderRadius: 3 })
+```
+
+With region sharing enabled, a paired agent can request a PNG of the button, try the same change temporarily and compare the result. The designer chooses which proposal to keep. See the [JavaScript API and agent example](API.md).
+
 ## A review from start to finish
 
 1. **Observe.** Ask someone to find a rain jacket on Terrain. They pause at “Shop the drop.” Mark **Stuck** and pin their question to the button.

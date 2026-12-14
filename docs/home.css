@@ -93,3 +93,8 @@ footer{padding:22px 0;margin-top:54px;border-top:1px solid var(--line);color:var
 }
 @media(min-width:691px) and (max-width:980px){canvas{height:525px}}
 @media(max-width:365px){.brand small{display:none}header{font-size:14px}}
+
+.regionPair{display:flex;gap:18px;flex-wrap:wrap;margin:24px 0}
+.regionPair figure{margin:0;flex:1 1 200px;max-width:330px}
+.regionPair figcaption{color:var(--muted);font-size:14px;margin-bottom:8px}
+.regionPair img{display:block;width:100%;height:auto;border-radius:10px}

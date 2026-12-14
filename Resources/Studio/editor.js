@@ -2,7 +2,7 @@
 'use strict';
 if(window!==top||globalThis.beanieCommand)return;
 const send=data=>webkit.messageHandlers.editor.postMessage(data);
-const fields='width height min-width max-width margin-top margin-right margin-bottom margin-left padding-top padding-right padding-bottom padding-left gap display flex-direction align-items justify-content background-color color font-size font-weight font-family line-height letter-spacing text-align text-transform opacity border-radius border-width border-style border-color box-shadow overflow object-fit translate rotate z-index visibility flex-wrap font-style grid-template-columns'.split(' ');
+const fields='min-height max-height width height min-width max-width margin-top margin-right margin-bottom margin-left padding-top padding-right padding-bottom padding-left gap display flex-direction align-items justify-content background-color color font-size font-weight font-family line-height letter-spacing text-align text-transform opacity border-radius border-width border-style border-color box-shadow overflow object-fit translate rotate z-index visibility flex-wrap font-style grid-template-columns'.split(' ');
 const own=e=>[...e.classList].filter(c=>!/^(active|hover|focus|selected|open|is-|js-)/i.test(c));
 const esc=CSS.escape;
 const all=s=>{try{return [...document.querySelectorAll(s)].filter(e=>e!==host&&e!==document.documentElement)}catch{return []}};
@@ -305,7 +305,9 @@ function settlePreview(){
  }
  previewChanges.clear()
 }
+const attrUndo=[];
 function restore(){
+ while(attrUndo.length)attrUndo.pop()();
  for(const [e,o] of touched){
   for(const [prop,[val,priority,written]] of Object.entries(o.style))if(e.style.getPropertyValue(prop)===written&&e.style.getPropertyPriority(prop)==='important'){markPreview(e,prop);e.style.setProperty(prop,val,priority)}
   for(const [n,v,after] of o.original||[])if(n.parentNode===e&&n.data===after)n.data=v
@@ -318,7 +320,8 @@ function write(e,key,value){
  if(key==='text'){
   if(!leaf(e)&&!t.original)return;
   let nodes=direct(e),parts=value.split('\n');
-  if(!t.original)t.original=nodes.map((n,i)=>[n,n.data,i===nodes.length-1?parts.slice(i).join('\n'):parts[i]||'']);
+  if(!t.original)t.original=nodes.map(n=>[n,n.data]);
+  t.original.forEach((entry,i)=>entry[2]=i===t.original.length-1?parts.slice(i).join('\n'):parts[i]||'');
   for(const [n,old,next] of t.original)if(n.data!==next)n.data=next;
   return
  }
@@ -679,6 +682,7 @@ function routeChanged(){
  if(!enabled||lastPage===location.href)return false;
  lastPage=location.href;
  resetLibrary();
+ if(region)endRegion(region.id);
  if(compare)capture({phase:'end'});
  restore();settlePreview();refs.clear();ops=[];reconcile();current=null;chosen=null;group=[];drag=null;hover=null;
  locked=false;gesture={phase:'idle'};draftLayer.replaceChildren();if(inline){inline.remove();inline=null}
@@ -687,7 +691,7 @@ function routeChanged(){
 function refreshTargets(){
  mutationFrame=0;
  if(routeChanged()||!enabled||drag||compare||inline)return;
- let refresh=false;
+ let refresh=collect.patches.some(r=>r.engine==='selector');
  for(const op of ops){
   const kept=refs.get(op.id);
   if(kept&&(!kept.isConnected||op.neighborhood?.title&&neighborhood(kept)?.title!==op.neighborhood.title||op.attributes?.['data-testid']&&kept.getAttribute('data-testid')!==op.attributes['data-testid'])){
@@ -708,7 +712,7 @@ function refreshTargets(){
  publishStatus();schedule()
 }
 const observer=new MutationObserver(records=>{
- if(!enabled||drag||compare||!ops.length&&!chosen||mutationFrame)return;
+ if(!enabled||drag||compare||!ops.length&&!chosen&&!collect.patches.some(r=>r.engine==='selector')||mutationFrame)return;
  if(!records.some(r=>r.type==='childList'||r.type==='characterData'))return;
  mutationFrame=nextPaint(refreshTargets)
 });
@@ -944,7 +948,16 @@ function applyLibrary(){
  for(const [a,t] of collect.anim)try{a.effect.updateTiming(t)}catch{}
  collect.anim.clear();
  if(!after)return;
+ const measured=[];
  for(const rule of collect.patches){
+  if(rule.engine==='selector'){
+   try{
+    const patch=Beanie.rules({selector:rule.selector,index:rule.index,set:rule.set})[0];
+    const uses=applySelector(patch);
+    measured.push({id:rule.id,selector:patch.selector,index:patch.index??null,uses})
+   }catch(error){send({kind:'warning',text:error.message})}
+   continue
+  }
   if(rule.engine==='appearance'){applyAppearance(rule.set);continue}
   const uses=collect.matches.get(rule.id);if(!uses)continue;
   for(const [el,props] of uses){
@@ -962,6 +975,10 @@ function applyLibrary(){
     else write(el,key,value)
    }
   }
+ }
+ if(collect.enabled&&collect.sample&&measured.length&&JSON.stringify(measured)!==JSON.stringify(collect.sample.selectors)){
+  collect.sample.selectors=measured;
+  send({kind:'selectorCoverage',ticket:collect.ticket,measured})
  }
 }
 function drawLibrary(){
@@ -1012,8 +1029,82 @@ function systemMessage(m){
 }
 addEventListener('resize',()=>scheduleLibrary(480));
 
+// Runs in the editor content world. Coordinates are CSS pixels in the current viewport.
+let region=null;
+function applySelector(rule,strict=false){
+ const targets=Beanie.select(document,rule,host);
+ if(strict&&!targets.length)throw Error('No matches for '+rule.selector);
+ if(targets.length>500)throw Error('Narrow the selector to at most 500 matches.');
+ for(const e of targets){
+  for(const [k,v] of Object.entries(rule.set)){
+   if(k.includes(':')){attrUndo.push(Beanie.attribute(e,k,v));continue}
+   if(k==='text'&&!leaf(e)&&!touched.get(e)?.original){
+    if(strict)throw Error('Choose an element with direct, editable text.');
+    continue
+   }
+   write(e,k,v)
+  }
+ }
+ return targets.length
+}
+function regionBox(el,pad){
+ const r=rect(el),x=Math.max(0,Math.floor(r.x-pad)),y=Math.max(0,Math.floor(r.y-pad));
+ const right=Math.min(innerWidth,Math.ceil(r.right+pad)),bottom=Math.min(innerHeight,Math.ceil(r.bottom+pad));
+ if(!el.isConnected||!r.width||!r.height||r.right<=0||r.bottom<=0||r.left>=innerWidth||r.top>=innerHeight||css(el).visibility!=='visible')
+  throw Error('Target is hidden or outside the viewport. Bring it into view and retry.');
+ return {x,y,width:right-x,height:bottom-y,clipped:r.left<0||r.top<0||r.bottom>innerHeight||r.right>innerWidth}
+}
+function endRegion(id){
+ if(!region||region.id!==id)return {error:'Preview expired.'};
+ const old=region;region=null;clearTimeout(old.timeout);
+ let stable=false;
+ try{
+  stable=location.href===old.url&&JSON.stringify(regionBox(old.el,old.pad))===JSON.stringify(old.crop)
+ }catch{}
+ capture({phase:'end'});
+ return {stable}
+}
+function beginRegion(m){
+ if(!enabled||region||compare||drag||inline||locked||!after||routeChanged())return {error:'Wait for the edited page to settle in After.'};
+ try{
+  const {selector,index,padding=0,rules=[]}=m.params;
+  if(!Number.isInteger(padding)||padding<0||padding>96)throw Error('Use 0–96 pixels of padding.');
+  if(!Array.isArray(rules))throw Error('Expected an array of preview rules.');
+  const patches=rules.length?Beanie.rules(rules):[];
+  const items=Beanie.select(document,{selector},host);
+  if(index===undefined&&items.length>1)throw Error(items.length+' matches. Specify a zero-based index.');
+  if(!Number.isSafeInteger(index??0)||(index??0)<0)throw Error('Invalid match index.');
+  const el=items[index??0];
+  if(!el)throw Error('No eligible element at this selector and index.');
+  region={id:m.id,url:location.href,el,pad:padding,timeout:setTimeout(()=>endRegion(m.id),5000)};
+  capture({phase:'after'});
+  const counts=patches.map(r=>applySelector(r,true));
+  // Hide common private surfaces even if a rule changed visibility.
+  for(const [e] of masked)write(e,'visibility','hidden');
+  settlePreview();
+  const crop=region.crop=regionBox(el,padding),b=rect(el);
+  return {crop,selector,index:index??0,matches:items.length,counts,
+   element:{width:rnd(b.width),height:rnd(b.height),overflowsX:el.scrollWidth>el.clientWidth+1,overflowsY:el.scrollHeight>el.clientHeight+1},
+   viewport:{width:innerWidth,height:innerHeight}}
+ }catch(e){if(region)endRegion(m.id);return {error:String(e.message).slice(0,600)}}
+}
+
 globalThis.beanieTyping=()=>!!inline;
 globalThis.beanieCommand=m=>{
+ if(m.type==='selectorCheck'){
+  try{
+   const counts=Beanie.rules(m.rules).map(r=>{
+    const nodes=Beanie.select(document,r,host);
+    if(nodes.length>500)throw Error('Over 500 matches. Narrow your selector.');
+    return nodes.length
+   });
+   send({kind:'selectorCounts',ticket:m.ticket,counts})
+  }catch(e){send({kind:'selectorCounts',ticket:m.ticket,error:e.message})}
+  return
+ }
+ if(m.type==='regionBegin')return beginRegion(m);
+ if(m.type==='regionEnd')return endRegion(m.id);
+ if(region&&['sync','systemPatch','library','mask','capture'].includes(m.type))endRegion(region.id);
  if(m.type==='library'||m.type.startsWith('system'))return systemMessage(m);
  if(inline&&['set','sync','tool','select','layer','capture'].includes(m.type))inline.blur();
  switch(m.type){

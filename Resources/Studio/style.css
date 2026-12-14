@@ -775,3 +775,13 @@ button.eventRow.friction .dotPoint{background:#ffeadc;color:#a34115}
 #address .addressStyles[aria-pressed=true]{color:#2358f3}
 #address .addressStyles:not(:disabled):hover{background:#e5ebff}
 #address .addressStyles svg{width:16px;height:16px;color:inherit}
+
+.renderPermission{border:1px solid var(--line);border-radius:11px;padding:12px;display:grid;gap:7px}
+.renderPermission [aria-pressed=true],#renderFlag{background:#e8efff;color:#1843bd}
+#renderFlag{font-size:11px;font-weight:600;padding:4px 7px;border-radius:6px;flex-shrink:0}
+#renderFlag[hidden]{display:none}
+.selectorRules .config{background:#f6f7fa;color:#191c22;border:1px solid var(--line);border-radius:9px;padding:12px;width:100%;resize:vertical}
+.selectorRules #ruleError:empty{display:none}
+.selectorRules .line{white-space:nowrap;gap:12px}
+.selectorRules .line select{width:auto;min-width:160px;padding:7px 10px}
+.selectorRules #ruleCount{color:#2152c1;overflow-wrap:anywhere}

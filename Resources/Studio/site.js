@@ -54,7 +54,7 @@ function themeSummary(){
  (here?.limited?'<small>Partial scan · '+here.inspected+' elements</small>':'')+'</div>'
 }
 function siteHome(){
- return themeSummary()+button('sitePick','MousePointer2','Pick from page','pickStyle','Click a page element to edit its shared styles')+appearanceControls()+'<div class="themeFooter"><small>Applies locally across this site</small>'+button('siteReset','Undo2','Reset styles','historyLink','Reset type, corners and tint',appearance()?'':'disabled')+'</div>'
+ return themeSummary()+button('sitePick','MousePointer2','Pick from page','pickStyle','Click a page element to edit its shared styles')+appearanceControls()+'<div class="themeFooter">'+button('selectorRules','CodeXml',lastPreview?.page===s.page?'Review agent rules':'Selector rules','historyLink')+button('siteReset','Undo2','Reset styles','historyLink','Reset type, corners and tint',appearance()?'':'disabled')+'</div>'
 }
 function refreshStyleStatus(){
  const header=$('.siteHead');if(header)header.outerHTML=themeSummary();
@@ -88,7 +88,7 @@ function manageStyles(){
  const rules=siteRules();
  const rows=rules.map(r=>{
   const idx=s.rules.indexOf(r),data='data-rule="'+idx+'"';
-  const pages=book().samples.filter(t=>t.site===r.site&&(!r.page||r.page===t.url)&&(r.kind==='theme'||t.entries.some(e=>e.id===r.id)));
+  const pages=book().samples.filter(t=>t.site===r.site&&(!r.page||r.page===t.url)&&(r.kind==='theme'||t.entries.some(e=>e.id===r.id)||t.selectors?.some(e=>e.id===r.id&&e.uses)));
   const scope=r.page?'Page · '+pageName(r.page):'Site · '+counted(new Set(pages.map(q=>q.url)).size,'page')+' seen';
   return '<div class="overrideRow">'+button('siteEnable',r.disabled?'EyeOff':'Eye','','ib',r.disabled?'Enable rule':'Disable rule',data+' aria-pressed="'+!r.disabled+'"')+button('siteEdit','','<span><small>'+esc(scope)+'</small><b>'+esc(ruleTitle(r))+'</b><span>'+esc(ruleValues(r))+'</span></span>','overrideName','Edit this rule',data)+button('siteRemove','Trash2','','ib','Remove rule',data)+'</div>'
  }).join('');
@@ -97,6 +97,7 @@ function manageStyles(){
 function siteAction(a,b){
  const t=systemUI,r=s.rules[+b?.dataset.rule];
  switch(a){
+ case 'selectorRules':selectorDialog();break;
  case 'sitePromote':promoteStyle();break;
  case 'siteCapture':captureSite();break;
  case 'siteShare':shareSite();break;
@@ -114,6 +115,7 @@ function siteAction(a,b){
  case 'siteEdit':
   if(!r)break;close();
   if(r.page&&r.page!==s.page){libraryAction('libraryVisit',{dataset:{url:r.page}});break}
+  if(r.kind==='selector'){selectorDialog(r);break}
   if(r.kind==='theme'){t.item=null;t.layer=false;t.group='all';t.search='';act('PANEL',{value:'system'});side();break}
   t.view='site';libraryAction('libraryOpen',{dataset:{entry:r.id,scope:r.page?'page':'site'}});break;
  case 'siteFont':adjustTheme('family',typefaces[+b.dataset.font][1]);break;
@@ -201,4 +203,56 @@ function promoteStyle(){
   act('MODE',{mode:'browse'});act('PANEL',{value:'system'});sync(true);store();side();controls();focusSystem(e.id);
   toast('Shared across this site · ⌘Z to undo')
  })
+}
+
+// Keep selector proposals in the same journal as visually edited styles.
+function selectorDialog(existing){
+ if(s.navigation!=='ready')return toast('Open a page first.');
+ const page=s.page,site=hostFor(page);
+ const seed=existing?[{selector:existing.selector,index:existing.index,set:existing.set}]:
+  lastPreview?.page===page?lastPreview.rules:
+  [{selector:s.selection?.anchor?.[0]?.value||(page.startsWith(demo)?'.shop':'h1'),set:{color:'#285DFF'}}];
+ dialog('selectorRules',existing?'Edit selector rule':'Selector rules',
+  '<p>Target elements with CSS selectors. Use one chain per rule or paste rule JSON.</p>'+
+  '<div class="line"><strong>'+(lastPreview?.page===page&&!existing?'Latest agent preview':'Rules')+'</strong>'+
+  button('copyRules','Copy','Copy JS','btn small')+'</div>'+
+  '<textarea aria-label="Selector rules" spellcheck="false" rows="9" class="config" id="ruleSource"></textarea>'+
+  '<small id="ruleCount" aria-live="polite"></small>'+
+  '<small>.find() · .eq() · .css() · .text() · .hide() · .attr() · .addClass()</small>'+
+  '<label class="line">Apply to <select id="ruleScope"><option value="page">This page</option><option value="site">Entire site</option></select></label>'+
+  '<small class="wrap">'+esc(site)+' · Local preview · Undo with ⌘Z</small><span role="alert" class="red" id="ruleError"></span>',
+  'Apply rules',()=>{
+   try{
+    if(page!==s.page||s.navigation!=='ready')throw Error('Page changed. Reopen this editor.');
+    const rules=validated(),scope=$('#ruleScope').value==='page'?page:null;
+    const changes=rules.map((r,i)=>({...r,id:!i&&existing?existing.id:'selector-'+uid(),site,page:scope,
+     label:r.selector+(r.index===undefined?'':' ['+r.index+']'),kind:'selector',engine:'selector',original:{},observedOn:[]}));
+    const next=existing?s.rules.flatMap(r=>r===existing?changes:[r]):[...s.rules,...changes];
+    close();lastPreview=null;commitLibrary(next);side();toast('Rules applied · ⌘Z to undo')
+   }catch(e){$('#ruleError').textContent=e.message}
+  });
+ const source=$('#ruleSource');
+ source.value=Beanie.stringify(seed);
+ if(existing&&!existing.page)$('#ruleScope').value='site';
+ function validated(){
+  const rules=Beanie.parse(source.value);
+  for(const r of rules)Beanie.select(document,r);
+  return rules
+ }
+ let timer;
+ source.oninput=()=>{
+  const ticket=uid();source.dataset.ticket=ticket;
+  clearTimeout(timer);
+  $('#ruleError').textContent='';$('#ruleCount').textContent='Checking matches…';
+  timer=setTimeout(()=>{
+   if(!source.isConnected)return;
+   try{edit('selectorCheck',{ticket,rules:validated()})}
+   catch(e){$('#ruleCount').textContent='';$('#ruleError').textContent=e.message}
+  },160)
+ };
+ source.oninput();
+ $('[data-a=copyRules]').onclick=()=>{
+  try{post('copy',{text:Beanie.stringify(validated())});$('[data-a=copyRules]').textContent='Copied'}
+  catch(e){$('#ruleError').textContent=e.message}
+ }
 }

@@ -22,7 +22,7 @@ async function test(){
  await site.exposeFunction('bridge',o=>{if(o.kind==='ready')return;if(o.kind==='route')route='https://shop.test/gear#wh-state-0123456789abcdef';q=q.then(async()=>receive({kind:'editor',page:route,data:o})).catch(e=>errors.push('site '+e))})
  for(const [p,n] of [[site,'editor'],[shell,'studio']])await p.addInitScript(n=>{window.webkit={messageHandlers:{[n]:{postMessage:o=>{window.bridge(o)}}}}},n)
  await site.route('**/*',r=>r.fulfill({body:fixture,contentType:'text/html'}));await site.goto(route)
- await site.addScriptTag({path:ui+'editor.js'});await shell.goto('file://'+ui+'index.html');await wait(180)
+ await site.addScriptTag({path:ui+'rules.js'});await site.addScriptTag({path:ui+'editor.js'});await shell.goto('file://'+ui+'index.html');await wait(180)
  await receive({kind:'loaded',page:route});await wait()
  const act=async k=>{await S('dispatch('+JSON.stringify(k)+')');await wait()}
  const set=async values=>{await shell.evaluate(values=>edit('set',{values,source:'preset'}),values);await wait()}

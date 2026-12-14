@@ -9,14 +9,40 @@ function agentPayload(p){
   return {...rest,hasAudio:!!audio,status:o.status||'pending',intent:o.intent||(o.reaction==='love'?'approve':o.kind==='comment'?'question':'change'),tokens:Object.fromEntries(Object.entries(tokens||{}).filter(([v])=>Object.values(o.set).flat().includes(v)))}
  })}
 }
-function publish(p){for(const c of p.connections||[])post('publish',{session:c.session,audit:agentPayload(p)})}
+let renderGrant=null,lastPreview=null;
+function granted(session,page){
+ return !!renderGrant&&renderGrant.session===session&&renderGrant.page===page&&project.id===renderGrant.project&&
+  agentList().some(c=>c.session===session)&&s.navigation==='ready'&&s.page===page
+}
+function canRender(session,page){
+ return granted(session,page)&&!s.overlay&&!s.capture&&s.version==='after'&&!s.peek
+}
+function updateGrant(c){
+ renderGrant=c?{session:c.session,page:s.page,project:project.id}:null;
+ lastPreview=null;
+ const flag=$('#renderFlag');if(flag)flag.hidden=!renderGrant;
+ publish(project)
+}
+function clearGrant(){if(renderGrant)updateGrant(null)}
+function publish(p){
+ for(const c of p.connections||[])post('publish',{session:c.session,audit:{...agentPayload(p),renderPage:p===project&&granted(c.session,s.page)?s.page:null}})
+}
+function previewReceived({session,params}){
+ if(!granted(session,params.page))return;
+ if(params.rules?.length){
+  lastPreview={page:s.page,rules:Beanie.rules(params.rules)};
+  if(s.panel==='system'&&!s.overlay&&!document.activeElement?.matches('input,textarea'))showSystem()
+ }
+ toast(params.rules?.length?'Agent preview · Review rules in System':'Region shared with '+agentList().find(c=>c.session===session).name)
+}
 function revoke(p){for(const c of p.connections||[])post('publish',{session:c.session})}
 function pollAgents(){
  if(!data)return;
  const sessions=data.projects.flatMap(p=>(p.connections||[]).map(c=>c.session));
  if(sessions.length)post('messages',{sessions})
 }
-setInterval(pollAgents,2400);
+setInterval(()=>{if(renderGrant)pollAgents()},400);
+setInterval(()=>{if(!renderGrant)pollAgents()},2400);
 function agentResponse(m){
  const p=data.projects.find(p=>(p.connections||[]).some(c=>c.session===m.session));
  const agent=p?.connections.find(c=>c.session===m.session);
@@ -33,7 +59,7 @@ function agents(){
  dialog('agents','Connect a coding agent',`<p>Pair a local MCP client with <b>${esc(project.name)}</b>. It can read this audit, reply to pins and set their status.</p>
  <div class="column options">${agentList().map((c,i)=>button('config','Plug',esc(c.name)+'<span class="grow"></span>'+ic('ChevronRight'),'action','','data-i="'+i+'"')).join('')}</div>
  ${field('Agent name','agentName','','e.g. Studio coding assistant')}
- <small>The connection includes future edits, text, page paths and layout data, including flow notes, for this audit. Audio, screenshots, cookies and login data are excluded. Your coding tool may use a remote model. Disconnect here to stop access.</small>`,'Create connection',()=>{
+ <small>The connection includes future edits, text, page paths and layout data, including flow notes, for this audit. Saved screenshots and audio are excluded. Live region sharing is off by default. Your coding tool may use a remote model. Disconnect here to stop access.</small>`,'Create connection',()=>{
  const name=$('#agentName').value.trim();if(!name){$('#agentName').focus();return}
  project.connections=[...agentList(),{name,session:uid()}];store();agentConfig(agentList().length-1)
  })
@@ -42,13 +68,21 @@ function agentConfig(i){
  const c=agentList()[i],args=['--session',c.session],id='beanie-'+c.session.slice(0,8);
  const json=JSON.stringify({mcpServers:{[id]:{command:serverPath,args}}},null,2);
  const toml='[mcp_servers.'+id+']\ncommand = '+JSON.stringify(serverPath)+'\nargs = '+JSON.stringify(args);
- dialog('connect',c.name,`<p>Add this stdio MCP server to your coding tool. Keep Beanie in its current location, or copy a new configuration after moving it.</p><div class="row">${button('cfgJson','','JSON','btn small')}${button('cfgToml','','TOML','btn small')}</div><textarea class="config" readonly rows="9"></textarea>
- <small>Ask your agent to run list_feedback, inspect a pin with get_feedback and reply with what changed. The agent can also call set_status.</small>
+ dialog('connect',c.name,`<p>Add this stdio MCP server to your coding tool. Keep Beanie in its current location, or copy a new configuration after moving it.</p><div class="row">${button('cfgJson','','JSON','btn small')}${button('cfgToml','','TOML','btn small')}</div><textarea class="config" readonly rows="6"></textarea>
+ <div class="renderPermission"><div class="line"><strong>Region previews</strong>
+ ${button('shareRegions',granted(c.session,s.page)?'EyeOff':'Eye',granted(c.session,s.page)?'Stop sharing':'Allow this page','btn small','','aria-pressed="'+granted(c.session,s.page)+'"'+(s.navigation==='ready'?'':' disabled'))}</div>
+ <small class="wrap">${esc(s.page)}</small>
+ <small>Lets this agent capture visible regions and try temporary styles and text. Images can include private content and may go to a remote model. Access ends on navigation.</small></div>
  <div class="line">${button('disconnect','Unplug','Disconnect','footlink red')}${button('copyConfig','Copy','Copy config','btn dark')}</div>`);
  const box=$('.config');box.value=json;
  $('[data-a=cfgJson]').onclick=()=>box.value=json;$('[data-a=cfgToml]').onclick=()=>box.value=toml;
  $('[data-a=copyConfig]').onclick=()=>{post('copy',{text:box.value});$('[data-a=copyConfig]').textContent='Copied'};
- $('[data-a=disconnect]').onclick=()=>{post('publish',{session:c.session});project.connections.splice(i,1);store();agents()}
+ const page=s.page;
+ $('[data-a=shareRegions]').onclick=()=>{
+  if(page!==s.page||s.navigation!=='ready'){agents();return}
+  updateGrant(granted(c.session,page)?null:c);agentConfig(i)
+ };
+ $('[data-a=disconnect]').onclick=()=>{if(renderGrant?.session===c.session)clearGrant();post('publish',{session:c.session});project.connections.splice(i,1);store();agents()}
 }
 function annotate(o,point,seed=null){
  const target=o?.id||null;

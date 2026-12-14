@@ -1,6 +1,6 @@
-# Beanie 2.4
+# Beanie 2.5
 
-For Apple silicon Macs running macOS 13 or later. This local build is ad hoc signed. Save any open draft and quit the older version with ⌘Q before opening 2.4. Both versions use the same local projects. Recopy any existing MCP configuration after switching because the executable path has changed.
+For Apple silicon Macs running macOS 13 or later. This local build is ad hoc signed. Save any open draft and quit the older version with ⌘Q before opening 2.5. Both versions use the same local projects. Recopy any existing MCP configuration after switching because the executable path has changed.
 
 ## Pick the job in the sidebar
 
@@ -58,7 +58,13 @@ The library samples the rendered main document. Component families are inferred 
 
 The HTML contains a non-executable application/json [data block](https://html.spec.whatwg.org/multipage/scripting.html#the-script-element) with id beanie-manifest. The bundled reader extracts beanie.review v2 without executing any report code. The optional result field holds task outcome, ease, explanation, author and time. Each entry in ops has an ID, a target, a judgment and verification data. CSS and text pairs run from original to proposed. Related IDs link findings on the same target. stepId connects a finding to a recorded screen. Evidence references point inside the file. The timeline records touched fields and groups rapid adjustments. The playtests array preserves the goal, timed events and outcome for each run. A single-test file sets scope to playtest and designSystem to null. A comparison uses scope comparison. The second playtest records retestOf, and proposals points to linked edit IDs. The signal stuck on a moment records an explicit mark. A new edit started from a comment can carry basedOn. The full project preserves related IDs across tests.
 
-For a live connection, use Share → Other formats & coding agents → Connect an agent. Name the client and copy the generated JSON or TOML into a compatible local stdio MCP client. Keep the app at that path. The tools list_feedback, get_feedback, reply and set_status work within that audit. Future notes, paths, flow descriptions and layout data are available until disconnection. The bridge excludes screenshot and audio files. The client may send data to a remote model. Disconnect from the same panel to revoke access. This follows the MCP conventions for [tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) and [local transport](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports).
+For a live connection, use Share → Other formats & coding agents → Connect an agent. Name the client and copy the generated JSON or TOML into a compatible local stdio MCP client. Keep the app at that path. The tools list_feedback, get_feedback, reply and set_status work within that audit. Future notes, paths, flow descriptions and layout data are available until disconnection. The connection excludes saved screenshots and audio. The client may send data to a remote model. Disconnect from the same panel to revoke access. This follows the MCP conventions for [tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) and [local transport](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports).
+
+## Selector rules and agent previews
+
+Open **System → Selector rules** and enter `$('.shop').css({borderRadius: 8})` on Terrain. Check the match count and choose the current page or entire site. Apply, undo or manage the rule from the shared edit count.
+
+To share live crops, open **View → Coding agents**, select the connection and click **Allow this page**. Close the dialog. The agent can request any visible region and temporarily preview rules through `render_region`. Images may include private content. Click **Sharing** in the address bar to stop. Access also ends on navigation. Review the latest proposal in **System → Review agent rules** before keeping it. See the [JavaScript API](API.md).
 
 ## Limits and local data
 

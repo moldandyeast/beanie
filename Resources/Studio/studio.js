@@ -40,6 +40,7 @@ function position(){
  post('box',{x:r.x,y:r.y,w:r.width,h:r.height,width:s.viewport,cover:!!s.overlay&&s.overlay!=='note'})
 }
 function start(p,load=true){
+ clearGrant();
  if(project&&project!==p&&liveTest())pauseRun();
  if(lastRun(p)?.status==='running')lastRun(p).status='paused';
  clearTimeout(flowTimer);flowPending=null;waitingStep=null;reviewQuery='';detached=[];project=p;filter='';resetSystemUI();act('AUDIT',{workspace:inProgress()?'playtest':'audit',goal:p.task,runId:lastRun(p)?.id,rules:p.rules,ops:p.ops,demo:p.home===demo});render();
@@ -55,7 +56,7 @@ function toolbar(){
  return `<header class="top browserbar">
  ${button('audits','',brand+ic('ChevronDown'),'brandMenu','Switch audit · '+project.name)}
  <nav aria-label="Page navigation">${button('back','ArrowLeft','','ib','Back ⌘[')}${button('forward','ArrowRight','','ib','Forward ⌘]')}${button('reload','RotateCw','','ib','Reload ⌘R')}</nav>
- <form id="address">${button('addressPreview','Wand2','','addressStyles','Toggle shared styles','hidden')}${ic('Globe')}<input id="url" aria-label="Website address" spellcheck="false" autocomplete="off" placeholder="Enter a website address" value="${esc(browser.address||'')}"><button type="button" class="viewStatus" data-a="view" hidden></button><div id="progress"></div></form>
+ <form id="address"><button type="button" id="renderFlag" title="Stop sharing regions with the coding agent" data-a="stopRegions" ${renderGrant?'':'hidden'}>Sharing</button>${button('addressPreview','Wand2','','addressStyles','Toggle shared styles','hidden')}${ic('Globe')}<input id="url" aria-label="Website address" spellcheck="false" autocomplete="off" placeholder="Enter a website address" value="${esc(browser.address||'')}"><button type="button" class="viewStatus" data-a="view" hidden></button><div id="progress"></div></form>
  <div class="modes primaryModes">${m('browse','Globe','Browse',1)}${m('design','MousePointer2','Design',2)}${m('comment','MessageSquare','Comment',3)}</div>
  ${flowControls()}
  ${button('view','SlidersHorizontal','<span>View</span>'+ic('ChevronDown'),'viewToggle','View and page tools','aria-expanded="false" aria-controls="viewMenu"')}
@@ -151,7 +152,8 @@ function incoming(msg){
  if(!project)return;
  switch(msg.kind){
  case 'state':browser=msg;controls();break;
- case 'loading':toggleView(false);systemUI.ticket=null;if(s.overlay==='note')close();act('NAVIGATE',{id:s.pending});side();break;
+ case 'rendered':previewReceived(msg);break;
+ case 'loading':clearGrant();toggleView(false);systemUI.ticket=null;if(s.overlay==='note')close();act('NAVIGATE',{id:s.pending});side();break;
  case 'loaded':loaded(msg.page);break;
  case 'editor':if(msg.address)browser.address=msg.address;agent(msg.data,msg.page);break;
  case 'saved':if(msg.revision==null||msg.revision===revision){lastSaved=true;failedSave=false;status()}break;
@@ -170,6 +172,7 @@ function incoming(msg){
 }
 window.receive=incoming;
 function loaded(url){
+ clearGrant();
  const resume=s.recording;
  if(browser.address&&url&&url!==demo){try{const u=new URL(browser.address);if(u.origin+u.pathname===url.split('#wh-state-')[0])addresses.set(url,browser.address)}catch{}}
  if(!inProgress()&&project.home===demo&&url!==demo&&url!==demo+"/collection"&&url){
@@ -188,6 +191,16 @@ function agent(m,page){
  if(m.kind==='ready'){if(s.page===page)sync(true);return}
  if(page!==s.page)return;
  switch(m.kind){
+ case 'selectorCoverage':{
+  if(m.ticket!==systemUI.ticket||book().paused)break;
+  const sample=book().samples.find(q=>q.key===systemUI.sampleKey&&q.url===s.page);
+  if(sample){sample.selectors=m.measured;store(true)}
+  break
+ }
+ case 'selectorCounts':
+  if($('#ruleSource')?.dataset.ticket!==m.ticket)break;
+  $('#ruleCount').textContent=m.error?'':m.counts.map(n=>n===1?'1 match':n+' matches').join(' · ')+' on this page';
+  $('#ruleError').textContent=m.error||'';break;
  case 'stylePick':stylePicked(m.ids);break;
  case 'inventory':receiveInventory(m);break;
  case 'peek':showOriginal(m.on);break;
@@ -456,6 +469,7 @@ function dispatch(a,b){
  case 'stopVoice':if(s.audio==='requesting'){act('AUDIO',{phase:'idle'});drawVoice()}post('voice',{action:'stop'});break;
  case 'attach':post('attach');break;
  case 'clearVoice':voiceDraft=null;drawVoice();break;
+ case 'stopRegions':clearGrant();toast('Region sharing stopped');break;
  case 'agents':agents();break;
  case 'config':agentConfig(+b.dataset.i);break;
  case 'afs':afs();break;

@@ -4,7 +4,7 @@ const path = require('node:path')
 const http = require('node:http')
 const { chromium, webkit } = require('playwright')
 const docs = path.resolve(__dirname, '../docs')
-const types = {'.woff2':'font/woff2','.js':'text/javascript','.css':'text/css','.html':'text/html','.jpg':'image/jpeg','.svg':'image/svg+xml'}
+const types = {'.png':'image/png','.woff2':'font/woff2','.js':'text/javascript','.css':'text/css','.html':'text/html','.jpg':'image/jpeg','.svg':'image/svg+xml'}
 const server = http.createServer((req,res)=>{
  const file = path.resolve(docs,'.'+(req.url==='/'?'/index.html':req.url))
  if(!file.startsWith(docs+'/') || !types[path.extname(file)] || !fs.existsSync(file)){
@@ -120,6 +120,14 @@ async function verify(url,kind){
    await el('#'+id).waitFor({state:'visible'})
    await fits()
    if(process.env.SCREENSHOTS&&width===1360&&kind===chromium)await page.screenshot({path:'build/guide-'+id+'.png',fullPage:true})
+   if(id==='agents'){
+    const shots=el('.regionPair img')
+    assert.equal(await shots.count(),2)
+    assert(await shots.evaluateAll(async images=>{
+     await Promise.all(images.map(i=>i.decode()))
+     return images.every(i=>i.naturalWidth>100&&i.naturalHeight>30)
+    }))
+   }
    if(id==='review'){
     await el('.wipe input').focus();await page.keyboard.press('ArrowRight')
     assert.equal(await el('.wipe').evaluate(e=>e.style.getPropertyValue('--split')),'45%')

@@ -16,7 +16,7 @@
 <body>
 <a class="skip" href="#content">Skip to content</a>
 <header>
-<a href="#overview" class="brand"><img src="images/beanie.svg" alt="" width="29">Beanie<small>2.4</small></a>
+<a href="#overview" class="brand"><img src="images/beanie.svg" alt="" width="29">Beanie<small>2.5</small></a>
 <button id="menu" aria-expanded="false" aria-controls="links">Menu <svg viewBox="0 0 16 16" width="16" stroke="currentColor"><path d="M1 5h14M1 11h14"/></svg></button>
 <nav id="links" aria-label="Product guide">
 <a href="#overview"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>Overview</a><a href="#install"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>Install on Mac</a>
@@ -55,7 +55,7 @@
 </section>
 <section id="install">
 <h1>Install Beanie</h1>
-<p>Beanie 2.4 runs on Apple silicon Macs with macOS 13 or later. You’ll need Xcode to build the app from source.</p>
+<p>Beanie 2.5 runs on Apple silicon Macs with macOS 13 or later. You’ll need Xcode to build the app from source.</p>
 <h2>Build on macOS</h2>
 <p>Open Terminal in the folder where you want to keep Beanie. Run these four commands.</p>
 <pre><code>git clone https://github.com/moldandyeast/beanie.git
@@ -128,9 +128,16 @@ open build/Beanie.app</code></pre>
 <p>For a shared style, inspect <code>designSystem.proposals</code> and check its <code>coverage</code> against the observed pages. A selector is a clue to the implementation. Confirm it against the codebase.</p>
 <h2>Connect over MCP</h2>
 <p>In the Mac app, open <b>Share → Other formats &amp; coding agents → Connect an agent</b>. Copy the generated configuration into a compatible local stdio MCP client.</p>
-<p>The client can list feedback, read a finding, reply and update its status. The connection excludes screenshots and audio. The client may send information to a remote model. Disconnect in Beanie to revoke access.</p>
+<p>The client can list feedback, read a finding, reply and update its status. Saved screenshots and audio stay outside the connection. The client may send information to a remote model. Disconnect in Beanie to revoke access.</p>
+<h2>Preview a change</h2>
+<p>On Terrain, paste this into <b>System → Selector rules</b> to change the button while keeping its arrow.</p>
+<pre><code>$('.shop').text('Shop trail gear')
+  .css({ backgroundColor: '#caff75', borderRadius: 3 })</code></pre>
+<div class="regionPair"><figure><figcaption>Current button</figcaption><img src="images/region-before.png" alt="Shop the drop on a white button"></figure><figure><figcaption>Agent preview</figcaption><img src="images/region-after.png" alt="Shop trail gear on a lime button"></figure></div>
+<p>These are real crops from the Mac app. In <b>View → Coding agents</b>, select a connection and choose <b>Allow this page</b>. The agent can use <code>render_region</code> to preview temporary changes. Keep a proposal in <b>System → Review agent rules</b>.</p>
+<p>The agent can capture any visible region, including private content. Click <b>Sharing</b> in the address bar to stop. Navigation also ends access. <a href="https://github.com/moldandyeast/beanie/blob/main/API.md">Read the JavaScript API guide</a>.</p>
 <p>The interactive web demo exports a smaller example format. Use the <a href="terrain.html">desktop example</a> for the full review schema.</p>
 </section>
-<footer><span>Beanie 2.4 · macOS</span><a href="#install" id="next">Install →</a></footer>
+<footer><span>Beanie 2.5 · macOS</span><a href="#install" id="next">Install →</a></footer>
 </main>
 </body></html>

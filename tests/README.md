@@ -82,3 +82,7 @@ The optional command `bash tests/native.sh --live` loads public pages on example
 ## Website walkthrough
 
 Install WebKit with `npx playwright install webkit` in addition to Chromium. Run `node tests/showcase.cjs` to test the website in both browsers. This uses a temporary loopback web server. Pass `--public` to check GitHub Pages after deployment. The test verifies two-page editing, local overrides, export contents, tour controls and restoring visitor edits. It also checks the product screenshots, comparison slider and downloaded sample at desktop and phone sizes.
+
+## Selector rules and region previews
+
+Run `node tests/rules.mjs` for API serialization, browser rendering and rollback in Chromium and WebKit. Run `bash tests/regions.sh` for a paired, isolated native WebKit and stdio MCP session on Terrain. Both processes use temporary QA storage in build. The native driver writes the two cropped PNGs and checks sharing, undo, export coverage, navigation and proposal acceptance.

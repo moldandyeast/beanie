@@ -50,7 +50,7 @@ final class Beanie: NSObject,NSApplicationDelegate,WKScriptMessageHandler,WKNavi
   shell=WKWebView(frame:window.contentView!.bounds,configuration:config)
   shell.autoresizingMask=[.width,.height];shell.navigationDelegate=self
   window.contentView!.addSubview(shell)
-  agentSource=(try? String(contentsOf:uiDir.appendingPathComponent("editor.js"),encoding:.utf8)) ?? ""
+  agentSource=["rules.js","editor.js"].compactMap{try? String(contentsOf:uiDir.appendingPathComponent($0),encoding:.utf8)}.joined(separator:"\n;\n")
   let content=WKWebViewConfiguration()
   content.userContentController.add(self,contentWorld:editorWorld,name:"editor")
   content.userContentController.addUserScript(WKUserScript(source:agentSource,injectionTime:.atDocumentEnd,forMainFrameOnly:true,in:editorWorld))
@@ -159,10 +159,75 @@ final class Beanie: NSObject,NSApplicationDelegate,WKScriptMessageHandler,WKNavi
    }else if fm.fileExists(atPath:folder.path){try fm.removeItem(at:folder)}
   }catch{emit(["kind":"notice","text":"Unable to update the agent connection."])}
  }
+ // Requests and temporary responses live only in the paired connection directory.
+ var processing=Set<URL>()
+ func renderRequest(_ file:URL,session:String){
+  let id=file.deletingPathExtension().lastPathComponent
+  guard UUID(uuidString:id) != nil,!processing.contains(file),
+        let payload=try? Data(contentsOf:file),payload.count<=70000,
+        let message=(try? JSONSerialization.jsonObject(with:payload)) as? [String:Any],
+        let expires=message["expires"] as? Double,message["session"] as? String==session,
+        let params=message["params"] as? [String:Any],let page=params["page"] as? String else{return}
+  let response=file.deletingPathExtension().appendingPathExtension("result")
+  if expires<Date().timeIntervalSince1970{try? fm.removeItem(at:file);return}
+  if fm.fileExists(atPath:response.path){return}
+  processing.insert(file)
+  let epoch=generation,frame=site.bounds,zoom=site.pageZoom
+  func finish(_ value:[String:Any]){
+   defer{processing.remove(file)}
+   guard fm.fileExists(atPath:file.path),Date().timeIntervalSince1970<expires else{return}
+   try? js(value).write(to:response,atomically:true,encoding:.utf8)
+   try? fm.removeItem(at:file)
+   DispatchQueue.main.asyncAfter(deadline:.now()+14){try? fm.removeItem(at:response)}
+  }
+  func authorized(_ next:@escaping(Bool)->Void){
+   shell.evaluateJavaScript("canRender("+js(session)+","+js(page)+")"){ok,_ in
+    next(ok as? Bool==true && self.generation==epoch && self.pageKey==page && !self.site.isLoading &&
+         !self.site.isHidden && self.site.bounds==frame && self.site.pageZoom==zoom && Date().timeIntervalSince1970<expires)
+   }
+  }
+  guard !busy else{finish(["error":"Another capture is in progress. Retry."]);return}
+  busy=true
+  authorized{ok in
+   guard ok else{self.busy=false;finish(["error":"Open the approved page in After and close dialogs."]);return}
+   self.run(["type":"regionBegin","params":params,"id":id]){obj in
+    let meta=obj as? [String:Any]
+    func end(_ image:NSImage?,_ info:[String:Any]){
+     self.run(["type":"regionEnd","id":id]){state in
+      self.busy=false
+      guard (state as? [String:Any])?["stable"] as? Bool==true,let image=image else{
+       finish(["error":"Region changed or could not be captured. Retry when stable."]);return
+      }
+      authorized{valid in
+       guard valid,let cg=image.cgImage(forProposedRect:nil,context:nil,hints:nil),
+             let bytes=NSBitmapImageRep(cgImage:cg).representation(using:.png,properties:[:]),bytes.count<=6000000 else{
+        finish(["error":"Preview access changed or region too large."]);return
+       }
+       var output=info
+       output["page"]=page;output["imageWidth"]=cg.width;output["imageHeight"]=cg.height
+       finish(["info":output,"image":bytes.base64EncodedString()])
+       self.emit(["kind":"rendered","session":session,"params":params])
+      }
+     }
+    }
+    guard let info=meta,let box=info["crop"] as? [String:Any],let x=box["x"] as? Double,let y=box["y"] as? Double,
+          let w=box["width"] as? Double,let h=box["height"] as? Double else{
+     self.busy=false;finish(["error":meta?["error"] ?? "Page is unavailable."]);return
+    }
+    let area=CGRect(x:x*zoom,y:y*zoom,width:w*zoom,height:h*zoom).intersection(frame)
+    guard !area.isEmpty else{end(nil,info);return}
+    let cfg=WKSnapshotConfiguration()
+    cfg.rect=area;cfg.afterScreenUpdates=true
+    cfg.snapshotWidth=NSNumber(value:min(w,1200,1600*w/h))
+    self.site.takeSnapshot(with:cfg){image,_ in end(image,info)}
+   }
+  }
+ }
  func messages(_ sessions:[String]){
   for session in sessions where UUID(uuidString:session) != nil{
    let folder=connections.appendingPathComponent(session)
    let files=(try? fm.contentsOfDirectory(at:folder,includingPropertiesForKeys:nil)) ?? []
+   for file in files where file.pathExtension=="render"{renderRequest(file,session:session)}
    for url in files where url.pathExtension=="reply"{
     guard let d=try? Data(contentsOf:url),d.count<40000,let msg=(try? JSONSerialization.jsonObject(with:d)) as? [String:Any],msg["session"] as? String==session else{continue}
     shell.evaluateJavaScript("receive("+js(["kind":"reply","message":msg])+")"){success,err in

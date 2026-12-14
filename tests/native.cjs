@@ -166,6 +166,7 @@ if(process.argv.includes('--system')){
  ui("return [s.navigation,s.panel,book().samples.length,book().visits.map(v=>v.url),$('#toast').innerText]")
 }
 
+if(process.argv.includes('--regions'))require('./regions-native.cjs')({cases,ui,page,assert,select})
 if(process.argv.includes('--site'))require('./site-native.cjs')({cases,ui,page,assert,select})
 if(process.argv.includes('--roundtrip'))require('./roundtrip.cjs')({cases,ui,page,assert,select})
 if(process.argv.includes('--jobs'))require('./jobs-native.cjs')({cases,ui,page,assert,select})

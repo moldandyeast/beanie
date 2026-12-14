@@ -6,11 +6,11 @@ const groups={component:'Components',color:'Colors',type:'Typography',space:'Spa
 const hostFor=url=>{try{const u=new URL(url);return u.protocol+'//'+u.host}catch{return ''}};
 const book=()=>project.library??={visits:[],samples:[],paused:false};
 function resetSystemUI(){systemUI={ticket:null,group:'all',item:null,view:'site',search:'',position:0,property:'',index:0,batch:null,detailScope:'site',sampleKey:null}}
-const ruleOrder=r=>(r.page?10:0)+(r.kind==='theme'?0:r.kind==='component'?2:1);
+const ruleOrder=r=>(r.page?10:0)+(r.kind==='theme'?0:r.kind==='selector'?3:r.kind==='component'?2:1);
 const activeRules=(url=s.page)=>s.mutedSites.includes(hostFor(url))?[]:configuredRules(url);
 const configuredRules=(url=s.page)=>s.rules
  .filter(r=>!r.disabled&&r.site===hostFor(url)&&(!r.page||r.page===url))
- .sort((a,b)=>ruleOrder(a)-ruleOrder(b)).map(({id,engine,set,property})=>({id,engine,set,property}));
+ .sort((a,b)=>ruleOrder(a)-ruleOrder(b)).map(({id,engine,set,property,selector,index})=>({id,engine,set,property,...(engine==='selector'?{selector,index}:{})}));
 const screenKey=v=>(v.width<=540?'mobile':v.width<=960?'tablet':'desktop')+' · '+v.scheme;
 const pageName=url=>url===demo?'Terrain':shortURL(url);
 function collectPage(url){
@@ -251,10 +251,14 @@ function libraryAction(a,b){
 }
 function systemExport(){
  const b=book();return {format:'beanie.system',version:1,
-  precedence:['site appearance','site styles','site components','page styles','page components','individual edits'],
+  precedence:['site appearance','site styles','site components','site selectors','page styles','page components','page selectors','individual edits'],
   appearance:{family:'CSS font stack on sampled text excluding code and icon fonts',scale:'Percent of original computed font size and pixel line height',radius:'Pixels on rounded elements, buttons, cards and fields',tint:'sRGB tint mixed with RGB text and background colors, preserving alpha',strength:'Tint percentage. Images excluded.'},
   preview:'A temporary preview switch does not remove proposals. Skip disabled rules.',
   coverage:s.rules.map(r=>({id:r.id,site:r.site,page:r.page,samples:b.samples.filter(q=>q.site===r.site&&(!r.page||r.page===q.url)).flatMap(q=>{
+   if(r.kind==='selector'){
+    const match=q.selectors?.find(t=>t.id===r.id&&t.selector===r.selector&&t.index===(r.index??null));
+    return match?[{url:q.url,key:q.key,uses:match.uses}]:[]
+   }
    const e=q.entries.find(e=>e.id===r.id);return e||r.kind==='theme'?[{url:q.url,key:q.key,uses:r.kind==='theme'?q.impact:r.property?e.properties[r.property]||0:e.count}]:[]
   })})),scope:'Rendered styles per origin. Latest observation for each page, device class and color scheme.',visits:b.visits,observations:b.samples,proposals:s.rules,truncated:!!b.truncated}
 }

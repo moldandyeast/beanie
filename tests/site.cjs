@@ -61,7 +61,7 @@ module.exports=async({act,S,P,set,pick,ops,wait,site,shell,check,receive,downloa
  await test('Rule toggles undo without losing other proposals',"s.rules.length===3&&s.rules.every(r=>!r.disabled)")
  await act('libraryExport')
  const m=JSON.parse(downloads['beanie-design-system.json'])
- check('Export includes the site, page, defaults, coverage and ordering',m.proposals.length===3&&m.coverage[0].samples.length===2&&!!m.appearance.scale&&m.precedence.length===6)
+ check('Export includes the site, page, defaults, coverage and ordering',m.proposals.length===3&&m.coverage[0].samples.length===2&&!!m.appearance.scale&&m.precedence.join('|')==='site appearance|site styles|site components|site selectors|page styles|page components|page selectors|individual edits')
  await click('siteReset')
  check('Reset site appearance preserves the component',await size()===orig&&await P("getComputedStyle(document.querySelector('.buy')).borderRadius==='18px'"))
  await act('design');await pick('.alpine .buy');await set({color:'#7124a2','font-weight':'800',text:'Choose item'})
